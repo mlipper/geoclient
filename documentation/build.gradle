@@ -1,8 +1,8 @@
 import java.net.URI
 
 plugins {
-	alias(libs.plugins.asciidoctor)
-	//alias(libs.plugins.asciidoctorPdf)
+	alias(libs.plugins.asciidoctorj)
+	//alias(libs.plugins.asciidoctorjPdf)
     id 'geoclient.library-conventions'
     id 'geoclientbuild.apiserver'
     id 'geoclientbuild.documentation'
@@ -66,54 +66,39 @@ tasks.register('prepareAsciidocAssets', Sync) {
     into(stagedAsciidocAssetsDir)
 }
 
-asciidoctor {
-
-    dependsOn(tasks.named('build'))
-    dependsOn(rootProject.tasks.named('docsPrereqs'))
-    dependsOn(tasks.named('prepareAsciidocSource'))
-    dependsOn(tasks.named('prepareAsciidocAssets'))
-
-    baseDirFollowsSourceDir()
-
-    sourceDir stagedAsciidocSourceDir.get().asFile
-
-    sources {
-        include 'index.adoc'
-        include 'changes.adoc'
-    }
-
-    resources {
-        from(sourceDir) {
-            include 'images/**', 'js/**'
+asciidoc {
+    publications {
+        main {
+            output 'asciidocj', 'html'
+            sourceSet {
+                baseDir.baseDirFollowsSourceFiles()
+                sources {
+                    include 'index.adoc'
+                    include 'changes.adoc'
+                }
+                resources {
+                    from(sourceDir) {
+                        include 'images/**', 'js/**'
+                    }
+                }
+                attributes {
+                    add docinfo: 'shared'
+                    add idprefix: ''
+                    add idseparator: '-'
+                    add imagesdir: './images'
+                    add sectanchors: true
+                    add sectlinks: true
+                    add sectnums: ''
+                    add toc: 'left'
+                    add toclevels: 2
+                    add 'docinfo1': ''
+                    add 'source-highlighter': 'rouge'
+                    add 'rouge-style': 'monokai'
+                }
+                sourceDir = 'src/docs/asciidoc'
+            }
         }
-        from(stagedAsciidocAssetsDir)
     }
-
-    attributes docinfo: 'shared',
-               idprefix: '',
-               idseparator: '-',
-               imagesdir: './images',
-               sectanchors: true,
-               sectlinks: true,
-               sectnums: '',
-               toc: 'left',
-               toclevels: 2,
-               'docinfo1': '',
-               'source-highlighter': 'rouge',
-               'rouge-style': 'monokai'
-
-    // Temporary workaround for https://github.com/asciidoctor/asciidoctor-gradle-plugin/issues/599
-    inputs.dir(sourceDir).withPropertyName("sourceDir").withPathSensitivity(PathSensitivity.RELATIVE)
-
-    jvm {
-        // To avoid warning, see https://github.com/asciidoctor/asciidoctor-gradle-plugin/issues/597
-        jvmArgs(
-            "--add-opens", "java.base/sun.nio.ch=ALL-UNNAMED",
-            "--add-opens", "java.base/java.io=ALL-UNNAMED"
-        )
-    }
-
-    notCompatibleWithConfigurationCache("https://github.com/asciidoctor/asciidoctor-gradle-plugin/issues/564")
 }
 
 tasks.register('verifyAsciidoctorApiOutput') {

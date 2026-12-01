@@ -34,8 +34,8 @@ import geoclientbuild.server.StopServer;
  */
 public class DocumentationPlugin implements Plugin<Project> {
 
-    public static final String ASCIIDOCTOR_PLUGIN_NAME = "org.asciidoctor.jvm.convert";
-    public static final String ASCIIDOCTOR_TASK_NAME = "asciidoctor";
+    public static final String ASCIIDOCTOR_PLUGIN_NAME = "org.asciidoctor.jvm";
+    public static final String ASCIIDOCTOR_TASK_NAME = "asciidoc";
     public static final String GENERATE_SAMPLES_TASK_NAME = "generateSamples";
     public static final String SAMPLES_EXTENSION_NAME = "samples";
     public static final String SYNC_GENERATED_SOURCE_TASK_NAME = "syncGeneratedSource";
