@@ -46,11 +46,14 @@ import static gov.nyc.doitt.gis.geoclient.function.Function.FD;
 import static gov.nyc.doitt.gis.geoclient.function.Function.FDG;
 import static gov.nyc.doitt.gis.geoclient.function.Function.FDN;
 import static gov.nyc.doitt.gis.geoclient.function.Function.FHR;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.HashMap;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
+
+import gov.nyc.doitt.gis.geoclient.api.InvalidStreetCodeException;
 
 public class GeosupportServiceImplTest extends AbstractMockInvokerTests {
 
@@ -162,7 +165,7 @@ public class GeosupportServiceImplTest extends AbstractMockInvokerTests {
         arguments.put(BOROUGH_CODE2, 2);
         arguments.put(BOROUGH_CODE3, 3);
         arguments.put(NORMALIZATION_FORMAT, NORMALIZATION_FORMAT_COMPACT_VALUE);
-        arguments.put(NORMALIZATION_LENGTH, 30);
+        arguments.put(NORMALIZATION_LENGTH, "30");
         mockFunctionCall(FD, arguments);
         Map<String, Object> actualResult = geosupportServiceImpl.callFunctionD("112345", "223456", "334567", 30,
             NORMALIZATION_FORMAT_COMPACT_VALUE);
@@ -179,10 +182,9 @@ public class GeosupportServiceImplTest extends AbstractMockInvokerTests {
         arguments.put(BOROUGH_CODE2, 2);
         arguments.put(BOROUGH_CODE3, 3);
         arguments.put(NORMALIZATION_FORMAT, NORMALIZATION_FORMAT_SORT_VALUE);
-        arguments.put(NORMALIZATION_LENGTH, 20);
+        arguments.put(NORMALIZATION_LENGTH, "20");
         mockFunctionCall(FDG, arguments);
-        Map<String, Object> actualResult = geosupportServiceImpl.callFunctionDG("11234567", "21234567",
-            "312        arguments.put(GEOSUPPORT_FUNCTION_CODE, FHR);\n" + "34567", 20,
+        Map<String, Object> actualResult = geosupportServiceImpl.callFunctionDG("11234567", "21234567", "31234567", 20,
             NORMALIZATION_FORMAT_SORT_VALUE);
         verifyMocks("F" + FDG, actualResult);
     }
@@ -197,7 +199,7 @@ public class GeosupportServiceImplTest extends AbstractMockInvokerTests {
         arguments.put(BOROUGH_CODE2, 2);
         arguments.put(BOROUGH_CODE3, 3);
         arguments.put(NORMALIZATION_FORMAT, NORMALIZATION_FORMAT_SORT_VALUE);
-        arguments.put(NORMALIZATION_LENGTH, 12);
+        arguments.put(NORMALIZATION_LENGTH, "12");
         mockFunctionCall(FDN, arguments);
         Map<String, Object> actualResult = geosupportServiceImpl.callFunctionDN("11234567890", "21234567890",
             "31234567890", 12, NORMALIZATION_FORMAT_SORT_VALUE);
@@ -221,4 +223,29 @@ public class GeosupportServiceImplTest extends AbstractMockInvokerTests {
         verifyMocks("F" + F1AX, actualResult);
     }
 
+    @Test
+    public void testCallFunctionD_nullStreetCode() {
+        mockFunctionCall(FD, new HashMap<String, Object>());
+        assertThrows(IllegalArgumentException.class,
+            () -> geosupportServiceImpl.callFunctionD(null, null, null, null, null));
+    }
+
+    @Test
+    public void testCallFunctionD_unrecognizedStreetCodeLength() {
+        mockFunctionCall(FD, new HashMap<String, Object>());
+        assertThrows(InvalidStreetCodeException.class,
+            () -> geosupportServiceImpl.callFunctionD("1234", null, null, null, null));
+    }
+
+    @Test
+    public void testCallFunction2_unrecognizedBoroughPassedAsZero() {
+        Map<String, Object> arguments = new HashMap<String, Object>();
+        arguments.put(STREET_NAME, "RSD");
+        arguments.put(STREET_NAME2, "W 100 ST");
+        arguments.put(BOROUGH_CODE, 0);
+        mockFunctionCall(F2W, arguments);
+        Map<String, Object> actualResult = geosupportServiceImpl.callFunction2("RSD", "Atlantis", "W 100 ST", null,
+            null);
+        verifyMocks("F" + F2W, actualResult);
+    }
 }

@@ -16,6 +16,7 @@
 package gov.nyc.doitt.gis.geoclient.api.invoker;
 
 import static gov.nyc.doitt.gis.geoclient.api.InputParam.MODE_SWITCH;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -34,8 +35,6 @@ import org.slf4j.LoggerFactory;
 import gov.nyc.doitt.gis.geoclient.function.Configuration;
 import gov.nyc.doitt.gis.geoclient.function.Function;
 
-// TODO add tests for invalid parameters
-// TODO clean up arguments (used by the mock) disconnect with parameters (used to call the actual function)
 public abstract class AbstractMockInvokerTests {
 
     protected static final Logger logger = LoggerFactory.getLogger(GeosupportServiceImpl.class);
@@ -143,6 +142,8 @@ public abstract class AbstractMockInvokerTests {
     }
 
     protected void verifyMocks(String functionId, Map<String, Object> actualResult) {
+        // A null result means the mocked function was called with unexpected arguments
+        assertNotNull(actualResult, "Mocked function was not called with the expected arguments");
         verify(latLongConverterMock).convert(functionId, actualResult);
     }
 }
