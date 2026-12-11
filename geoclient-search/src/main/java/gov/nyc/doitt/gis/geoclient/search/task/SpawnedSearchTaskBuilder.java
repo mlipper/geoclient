@@ -19,6 +19,18 @@ import java.util.List;
 
 import gov.nyc.doitt.gis.geoclient.search.SearchResult;
 
+/**
+ * Builds follow-up (subsearch) tasks derived from the results of earlier
+ * searches.
+ *
+ * @author mlipper
+ */
 public interface SpawnedSearchTaskBuilder {
+    /**
+     * Builds subsearch tasks for the given search result.
+     *
+     * @param searchResult the result from which to spawn subsearches
+     * @return the subsearch tasks, possibly empty
+     */
     List<SearchTask> getSearchTasks(SearchResult searchResult);
 }

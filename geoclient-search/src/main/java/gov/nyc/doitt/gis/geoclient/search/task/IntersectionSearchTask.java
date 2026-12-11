@@ -26,9 +26,22 @@ import gov.nyc.doitt.gis.geoclient.search.request.IntersectionRequest;
 import gov.nyc.doitt.gis.geoclient.search.request.Request;
 import gov.nyc.doitt.gis.geoclient.search.spi.ResponseStatusReader;
 
+/**
+ * Search task that looks up an {@link IntersectionRequest} (two cross streets)
+ * using Geosupport Function 2.
+ *
+ * @author mlipper
+ */
 public class IntersectionSearchTask extends SearchTask {
     private static final Logger LOGGER = LoggerFactory.getLogger(IntersectionSearchTask.class);
 
+    /**
+     * Creates a task for the given intersection request.
+     *
+     * @param request the {@link IntersectionRequest} to submit to Geosupport
+     * @param geosupport the invoker used to call Geosupport
+     * @param statusReader reads the status from the Geosupport result
+     */
     public IntersectionSearchTask(Request request, GeosupportInvoker geosupport, ResponseStatusReader statusReader) {
         super(request, geosupport, statusReader);
     }

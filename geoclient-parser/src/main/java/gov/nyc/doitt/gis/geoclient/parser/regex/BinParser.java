@@ -23,6 +23,11 @@ import gov.nyc.doitt.gis.geoclient.parser.token.Chunk;
 import gov.nyc.doitt.gis.geoclient.parser.token.ChunkType;
 import gov.nyc.doitt.gis.geoclient.parser.token.TokenType;
 
+/**
+ * Recognizes a seven-digit Building Identification Number (BIN).
+ *
+ * @author mlipper
+ */
 public class BinParser extends AbstractRegexParser {
     private static final Pattern BIN_SEVEN_DIGIT = Pattern.compile("^\\s*([1-5]\\d{6})\\s*$");
 

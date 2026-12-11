@@ -28,7 +28,20 @@ import gov.nyc.doitt.gis.geoclient.search.SearchResult;
 import gov.nyc.doitt.gis.geoclient.search.request.IntersectionRequest;
 import gov.nyc.doitt.gis.geoclient.search.spi.ResponseStatusReader;
 
+/**
+ * Builds intersection search tasks for each compass direction when Geosupport
+ * reports that a direction is required to resolve an intersection.
+ *
+ * @author mlipper
+ */
 public class CompassDirectionTaskBuilder extends TaskBuilderSupport implements SpawnedSearchTaskBuilder {
+    /**
+     * Creates a builder.
+     *
+     * @param countyResolver resolves the county (borough) for location tokens
+     * @param geosupport the invoker used to call Geosupport
+     * @param statusReader reads the status from Geosupport results
+     */
     public CompassDirectionTaskBuilder(CountyResolver countyResolver, GeosupportInvoker geosupport,
             ResponseStatusReader statusReader) {
         super(countyResolver, geosupport, statusReader);

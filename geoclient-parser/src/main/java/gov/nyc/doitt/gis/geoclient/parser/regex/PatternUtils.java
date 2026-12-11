@@ -19,7 +19,19 @@ import java.util.Collection;
 
 import gov.nyc.doitt.gis.geoclient.parser.util.Assert;
 
+/**
+ * Helpers for building regular expressions.
+ *
+ * @author mlipper
+ */
 public class PatternUtils {
+    /**
+     * Builds a regular expression group matching any one of the given literal
+     * strings, e.g. {@code (A|B|C)}.
+     *
+     * @param strings the alternatives, which must not be empty or null
+     * @return the regular expression group
+     */
     public static String literalMatchGroup(Collection<String> strings) {
         Assert.notEmpty(strings, "Collection of strings argument cannot be empty or null");
         StringBuffer buff = new StringBuffer("(");

@@ -18,6 +18,11 @@ package gov.nyc.doitt.gis.geoclient.parser.util;
 import java.io.InputStream;
 import java.util.Properties;
 
+/**
+ * Loads classpath resources.
+ *
+ * @author mlipper
+ */
 public class ResourceLoader {
 
     /**

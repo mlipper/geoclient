@@ -25,10 +25,6 @@ import java.lang.annotation.Target;
 
 import org.junit.jupiter.api.Tag;
 
-@Retention(RUNTIME)
-@Target({ TYPE, METHOD })
-@Documented
-@Tag("jni")
 /**
  * Annotation indicating that the type or method will require a working
  * JNI configuration to Geosupport.
@@ -39,6 +35,10 @@ import org.junit.jupiter.api.Tag;
  * @author mlipper
  *
  */
+@Retention(RUNTIME)
+@Target({ TYPE, METHOD })
+@Documented
+@Tag("jni")
 public @interface NativeIntegrationTest {
 
 }

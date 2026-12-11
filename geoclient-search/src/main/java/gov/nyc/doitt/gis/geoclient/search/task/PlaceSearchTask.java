@@ -26,9 +26,22 @@ import gov.nyc.doitt.gis.geoclient.search.request.PlaceRequest;
 import gov.nyc.doitt.gis.geoclient.search.request.Request;
 import gov.nyc.doitt.gis.geoclient.search.spi.ResponseStatusReader;
 
+/**
+ * Search task that looks up a {@link PlaceRequest} (a named place with no house
+ * number) using Geosupport Function 1B.
+ *
+ * @author mlipper
+ */
 public class PlaceSearchTask extends SearchTask {
     private static final Logger LOGGER = LoggerFactory.getLogger(PlaceSearchTask.class);
 
+    /**
+     * Creates a task for the given place request.
+     *
+     * @param request the {@link PlaceRequest} to submit to Geosupport
+     * @param geosupport the invoker used to call Geosupport
+     * @param statusReader reads the status from the Geosupport result
+     */
     public PlaceSearchTask(Request request, GeosupportInvoker geosupport, ResponseStatusReader statusReader) {
         super(request, geosupport, statusReader);
     }

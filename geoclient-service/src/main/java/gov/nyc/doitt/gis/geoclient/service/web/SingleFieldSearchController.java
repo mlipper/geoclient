@@ -29,10 +29,17 @@ import gov.nyc.doitt.gis.geoclient.search.response.ParamsAndResult;
 import gov.nyc.doitt.gis.geoclient.search.response.SearchParameters;
 import gov.nyc.doitt.gis.geoclient.search.response.SearchResponse;
 
+/**
+ * Handles RESTful single-field search requests, where the location is provided
+ * as a single free-form input string.
+ *
+ * @author mlipper
+ */
 @CrossOrigin
 @RestController
 public class SingleFieldSearchController {
 
+    /** Request URI of the single-field search endpoint. */
     public static final String SEARCH_URI = "/search";
 
     @Autowired
@@ -41,6 +48,12 @@ public class SingleFieldSearchController {
     @Autowired
     private ConversionService conversionService;
 
+    /**
+     * Performs a single-field search and returns a summary of the results.
+     *
+     * @param params the search input and options
+     * @return the summarized search response
+     */
     @RequestMapping(value = "/search", method = RequestMethod.GET)
     public @ResponseBody SearchResponse search(SearchParameters params) {
         params.validate();
@@ -50,6 +63,13 @@ public class SingleFieldSearchController {
         return searchResponse;
     }
 
+    /**
+     * Performs a single-field search and returns the raw, unconverted search
+     * result for debugging purposes.
+     *
+     * @param params the search input and options
+     * @return the complete search result
+     */
     @RequestMapping(value = "/search/debug", method = RequestMethod.GET)
     public @ResponseBody SearchResult searchDebug(SearchParameters params) {
         return this.singleFieldSearchHandler.findLocation(params.buildSearchPolicy(), params.getInput());

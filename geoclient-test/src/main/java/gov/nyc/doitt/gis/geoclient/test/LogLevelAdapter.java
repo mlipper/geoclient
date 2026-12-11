@@ -33,10 +33,26 @@ import org.slf4j.event.Level;
  */
 public class LogLevelAdapter {
 
+    /**
+     * Logs every entry of the given map at the given level.
+     *
+     * @param <K> the type of the map keys
+     * @param <V> the type of the map values
+     * @param level the level at which to log
+     * @param logger the logger to use
+     * @param map the entries to log
+     */
     public static <K, V> void logAll(Level level, Logger logger, Map<K, V> map) {
         map.entrySet().forEach(entry -> logAtLevel(level, logger, entry));
     }
 
+    /**
+     * Logs every property at the given level.
+     *
+     * @param level the level at which to log
+     * @param logger the logger to use
+     * @param properties the properties to log
+     */
     public static void logAll(Level level, Logger logger, Properties properties) {
         properties.entrySet().forEach(entry -> logAtLevel(level, logger, entry));
     }

@@ -16,9 +16,18 @@
 package geoclientbuild.exec.settings;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Map;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import geoclientbuild.exec.settings.Settings.Builder;
 
@@ -105,5 +114,28 @@ public class SettingsTest extends BaseSettingsTest {
         assertEquals("arg1", settings.commandLineAsList().get(3), "Fourth command line element should match");
         assertEquals("arg2", settings.commandLineAsList().get(4), "Fifth command line element should match");
         assertEquals("arg3", settings.commandLineAsList().get(5), "Sixth command line element should match");
+    }
+
+    @Test
+    void testWorkingDirectoryExists(@TempDir Path tempDir) throws IOException {
+        Settings settings = new Settings();
+        assertFalse(settings.workingDirectoryExists(), "Null working directory should not exist");
+        settings.setWorkingDirectory(tempDir.resolve("missing").toFile());
+        assertFalse(settings.workingDirectoryExists(), "Nonexistent working directory should not exist");
+        File regularFile = Files.createFile(tempDir.resolve("file.txt")).toFile();
+        settings.setWorkingDirectory(regularFile);
+        assertFalse(settings.workingDirectoryExists(), "Regular file is not a working directory");
+        settings.setWorkingDirectory(tempDir.toFile());
+        assertTrue(settings.workingDirectoryExists(), "Existing directory should be a working directory");
+    }
+
+    @Test
+    void testEnvironmentIsSet() {
+        Settings settings = new Settings();
+        assertFalse(settings.environmentIsSet(), "Null environment should not be set");
+        settings.setEnvironment(Map.of());
+        assertFalse(settings.environmentIsSet(), "Empty environment should not be set");
+        settings.setEnvironment(environment);
+        assertTrue(settings.environmentIsSet(), "Non-empty environment should be set");
     }
 }

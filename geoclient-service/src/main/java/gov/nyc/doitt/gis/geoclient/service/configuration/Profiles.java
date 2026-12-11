@@ -15,8 +15,14 @@
  */
 package gov.nyc.doitt.gis.geoclient.service.configuration;
 
+/**
+ * Names of the Spring profiles used by the Geoclient service.
+ *
+ * @author mlipper
+ */
 public enum Profiles {
 
+    /** Profile enabling API key support. */
     API_KEY("apikey");
 
     private final String value;
@@ -25,6 +31,11 @@ public enum Profiles {
         this.value = value;
     }
 
+    /**
+     * Returns the profile name as used in Spring configuration.
+     *
+     * @return the profile name
+     */
     public String value() {
         return this.value;
     }

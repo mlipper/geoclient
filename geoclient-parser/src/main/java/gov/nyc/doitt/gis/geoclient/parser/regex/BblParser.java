@@ -23,6 +23,11 @@ import gov.nyc.doitt.gis.geoclient.parser.token.Chunk;
 import gov.nyc.doitt.gis.geoclient.parser.token.ChunkType;
 import gov.nyc.doitt.gis.geoclient.parser.token.TokenType;
 
+/**
+ * Recognizes a ten-digit borough, block and lot (BBL) identifier.
+ *
+ * @author mlipper
+ */
 public class BblParser extends AbstractRegexParser {
     private static final Pattern BBL_TEN_DIGIT = Pattern.compile("^(?:\\s*)([1-5])(\\d{5})(\\d{4})\\s*$");
 

@@ -19,6 +19,12 @@ import java.util.List;
 
 import gov.nyc.doitt.gis.geoclient.parser.token.Chunk;
 
+/**
+ * Top-level response of a single-field search, containing the overall status,
+ * the individual results and optionally the parse tree and policy summaries.
+ *
+ * @author mlipper
+ */
 public class SearchResponse {
     private String id;
 
@@ -32,50 +38,110 @@ public class SearchResponse {
 
     private List<PolicySummary> policy;
 
+    /**
+     * Returns the identifier of this response.
+     *
+     * @return the response id
+     */
     public String getId() {
         return id;
     }
 
+    /**
+     * Sets the identifier of this response.
+     *
+     * @param id the response id
+     */
     public void setId(String id) {
         this.id = id;
     }
 
+    /**
+     * Returns the overall status of the search.
+     *
+     * @return the search status
+     */
     public Status getStatus() {
         return status;
     }
 
+    /**
+     * Sets the overall status of the search.
+     *
+     * @param status the search status
+     */
     public void setStatus(Status status) {
         this.status = status;
     }
 
+    /**
+     * Returns the original search input text.
+     *
+     * @return the search input
+     */
     public String getInput() {
         return input;
     }
 
+    /**
+     * Sets the original search input text.
+     *
+     * @param input the search input
+     */
     public void setInput(String input) {
         this.input = input;
     }
 
+    /**
+     * Returns the chunks produced by parsing the search input.
+     *
+     * @return the parse tree chunks
+     */
     public List<Chunk> getParseTree() {
         return parseTree;
     }
 
+    /**
+     * Sets the chunks produced by parsing the search input.
+     *
+     * @param parseTree the parse tree chunks
+     */
     public void setParseTree(List<Chunk> parseTree) {
         this.parseTree = parseTree;
     }
 
+    /**
+     * Returns summaries of the search policies applied to the search.
+     *
+     * @return the policy summaries
+     */
     public List<PolicySummary> getPolicy() {
         return policy;
     }
 
+    /**
+     * Sets summaries of the search policies applied to the search.
+     *
+     * @param policy the policy summaries
+     */
     public void setPolicy(List<PolicySummary> policy) {
         this.policy = policy;
     }
 
+    /**
+     * Returns the summaries of the individual search results.
+     *
+     * @return the result summaries
+     */
     public List<SearchSummary> getResults() {
         return results;
     }
 
+    /**
+     * Sets the summaries of the individual search results.
+     *
+     * @param results the result summaries
+     */
     public void setResults(List<SearchSummary> results) {
         this.results = results;
     }

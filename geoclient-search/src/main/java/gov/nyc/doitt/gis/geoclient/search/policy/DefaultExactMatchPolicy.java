@@ -20,8 +20,17 @@ import java.util.List;
 import gov.nyc.doitt.gis.geoclient.search.Search;
 import gov.nyc.doitt.gis.geoclient.search.SearchResult;
 
+/**
+ * Default exact match policy based on the search level at which a search
+ * succeeded and, optionally, on whether it was the only successful search.
+ *
+ * @author mlipper
+ */
 public class DefaultExactMatchPolicy extends AbstractPolicy implements ExactMatchPolicy {
+    /** Default value for the maximum level of an exact match. */
     public static final int DEFAULT_EXACT_MATCH_MAX_LEVEL = 0;
+
+    /** Default value for whether a single successful search is an exact match. */
     public static final boolean DEFAULT_EXACT_MATCH_FOR_SINGLE_SUCCESS = false;
 
     /**
@@ -40,18 +49,39 @@ public class DefaultExactMatchPolicy extends AbstractPolicy implements ExactMatc
      */
     private boolean exactMatchForSingleSuccess = DEFAULT_EXACT_MATCH_FOR_SINGLE_SUCCESS;
 
+    /**
+     * Returns the maximum level at which a successful search is an exact match.
+     *
+     * @return the maximum level of an exact match
+     */
     public int getExactMatchMaxLevel() {
         return exactMatchMaxLevel;
     }
 
+    /**
+     * Sets the maximum level at which a successful search is an exact match.
+     *
+     * @param exactMatchThreshold the maximum level of an exact match
+     */
     public void setExactMatchMaxLevel(int exactMatchThreshold) {
         this.exactMatchMaxLevel = exactMatchThreshold;
     }
 
+    /**
+     * Returns whether a lone successful search is an exact match regardless of its level.
+     *
+     * @return true if a single successful search is always an exact match
+     */
     public boolean isExactMatchForSingleSuccess() {
         return exactMatchForSingleSuccess;
     }
 
+    /**
+     * Sets whether a lone successful search is an exact match regardless of its level.
+     *
+     * @param exactMatchForSingleSuccess true if a single successful search is always an exact
+     *        match
+     */
     public void setExactMatchForSingleSuccess(boolean exactMatchForSingleSuccess) {
         this.exactMatchForSingleSuccess = exactMatchForSingleSuccess;
     }
@@ -74,7 +104,6 @@ public class DefaultExactMatchPolicy extends AbstractPolicy implements ExactMatc
         return null;
     }
 
-    // TODO TESTME
     @Override
     public String getDescription() {
         StringBuffer buff = new StringBuffer(String.format(

@@ -30,6 +30,14 @@ import gov.nyc.doitt.gis.geoclient.search.policy.SearchPolicy;
 import gov.nyc.doitt.gis.geoclient.search.task.SearchTask;
 import gov.nyc.doitt.gis.geoclient.search.task.SearchTaskFactory;
 
+/**
+ * Runs a single-field search: parses the input string into location tokens,
+ * executes the initial searches and then sub-searches until an exact match is
+ * found or no more sub-searches remain. Closing the handler shuts down its
+ * thread pool.
+ *
+ * @author mlipper
+ */
 public class SingleFieldSearchHandler implements AutoCloseable {
     private static final Logger LOGGER = org.slf4j.LoggerFactory.getLogger(SingleFieldSearchHandler.class);
     private final SearchId searchId;
@@ -37,6 +45,16 @@ public class SingleFieldSearchHandler implements AutoCloseable {
     private final SearchTaskFactory searchTaskFactory;
     private final ExecutorService executorService = Executors.newFixedThreadPool(4);
 
+    /**
+     * Creates a handler.
+     *
+     * @param searchId
+     *            generator of identifiers for each input
+     * @param locationTokenizer
+     *            parser for the input string
+     * @param searchTaskFactory
+     *            factory for the initial and sub-search tasks
+     */
     public SingleFieldSearchHandler(SearchId searchId, LocationTokenizer locationTokenizer,
             SearchTaskFactory searchTaskFactory) {
         super();
@@ -45,10 +63,27 @@ public class SingleFieldSearchHandler implements AutoCloseable {
         this.searchTaskFactory = searchTaskFactory;
     }
 
+    /**
+     * Finds a location using a default {@link SearchPolicy}.
+     *
+     * @param inputString
+     *            the free-form location text
+     * @return the result of all searches performed
+     */
     public SearchResult findLocation(String inputString) {
         return findLocation(new SearchPolicy(), inputString);
     }
 
+    /**
+     * Finds a location by running the initial searches and, unless one is an
+     * exact match, further sub-searches.
+     *
+     * @param searchPolicy
+     *            the policy governing exact matches and sub-searches
+     * @param inputString
+     *            the free-form location text
+     * @return the result of all searches performed
+     */
     public SearchResult findLocation(SearchPolicy searchPolicy, String inputString) {
         Input input = new Input(searchId.next(), inputString);
         LOGGER.info("Searching for {}", input);
@@ -66,6 +101,15 @@ public class SingleFieldSearchHandler implements AutoCloseable {
         return searchResult;
     }
 
+    /**
+     * Builds and executes the initial search tasks.
+     *
+     * @param searchPolicy
+     *            the policy governing the search
+     * @param locationTokens
+     *            the tokens parsed from the input
+     * @return a result containing the initial searches
+     */
     protected SearchResult doInitialSearch(SearchPolicy searchPolicy, LocationTokens locationTokens) {
         List<SearchTask> searchTasks = this.searchTaskFactory.buildInitialSearchTasks(searchPolicy, locationTokens);
         SearchResult searchResult = new SearchResult(searchPolicy, locationTokens);
@@ -73,6 +117,13 @@ public class SingleFieldSearchHandler implements AutoCloseable {
         return searchResult;
     }
 
+    /**
+     * Repeatedly executes sub-search tasks until an exact match is found or the
+     * factory has no more tasks to build.
+     *
+     * @param searchResult
+     *            the result to add the sub-searches to
+     */
     protected void doSubSearches(SearchResult searchResult) {
         List<SearchTask> subSearches = this.searchTaskFactory.buildSubsearchTasks(searchResult);
         while (!subSearches.isEmpty() && !searchResult.isExactMatch()) {
@@ -81,6 +132,14 @@ public class SingleFieldSearchHandler implements AutoCloseable {
         }
     }
 
+    /**
+     * Executes each task in turn and adds the resulting search to the result.
+     *
+     * @param searchResult
+     *            the result to add searches to
+     * @param searchTasks
+     *            the tasks to execute
+     */
     protected void doSearches(SearchResult searchResult, List<SearchTask> searchTasks) {
         for (SearchTask searchTask : searchTasks) {
             Search search = doSearch(searchTask);
@@ -89,6 +148,15 @@ public class SingleFieldSearchHandler implements AutoCloseable {
         }
     }
 
+    /**
+     * Submits the task to the thread pool and waits for its search.
+     *
+     * @param searchTask
+     *            the task to execute
+     * @return the completed search
+     * @throws RuntimeException
+     *             if the task fails or the wait is interrupted
+     */
     protected Search doSearch(SearchTask searchTask) {
         Future<Search> future = this.executorService.submit(searchTask);
         try {

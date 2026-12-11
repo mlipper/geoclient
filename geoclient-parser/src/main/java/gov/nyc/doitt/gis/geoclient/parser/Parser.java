@@ -15,8 +15,25 @@
  */
 package gov.nyc.doitt.gis.geoclient.parser;
 
+/**
+ * Strategy for recognizing a particular kind of location text within a
+ * {@link ParseContext}.
+ *
+ * @author mlipper
+ */
 public interface Parser {
+    /**
+     * Attempts to parse the current chunk of the given context, recording any
+     * resulting chunks and tokens in it.
+     *
+     * @param parseContext the context holding the text to parse and the parse state
+     */
     void parse(ParseContext parseContext);
 
+    /**
+     * Returns the name of this parser.
+     *
+     * @return the parser name
+     */
     String getName();
 }

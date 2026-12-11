@@ -41,16 +41,27 @@ package gov.nyc.doitt.gis.geoclient.parser.token;
  */
 //@formatter:off
 public enum ChunkType {
+    /** Full address. */
     ADDRESS,
+    /** Borough, block and lot identifier. */
     BBL,
+    /** Building Identification Number. */
     BIN,
+    /** Blockface identifier. */
     BLOCKFACE,
+    /** County name. */
     COUNTY,
+    /** Intersection of two streets. */
     INTERSECTION,
+    /** House number. */
     HOUSE_NUMBER,
+    /** Street name. */
     STREET_NAME,
+    /** Original, unparsed input text. */
     ORIGINAL_INPUT,
+    /** Substring of the original input. */
     SUBSTRING,
+    /** Place name; previously called UNRECOGNIZED. */
     PLACE
 }
 //@formatter:on

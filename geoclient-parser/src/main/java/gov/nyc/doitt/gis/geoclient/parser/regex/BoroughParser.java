@@ -25,11 +25,21 @@ import gov.nyc.doitt.gis.geoclient.parser.token.Chunk;
 import gov.nyc.doitt.gis.geoclient.parser.token.ChunkType;
 import gov.nyc.doitt.gis.geoclient.parser.token.TokenType;
 
+/**
+ * Recognizes a borough name at the end of the text, optionally followed by NYC or a state.
+ *
+ * @author mlipper
+ */
 public class BoroughParser extends AbstractRegexParser {
     private final Pattern boroughPattern;
     private final Pattern boroughAndNycPattern;
     private final Pattern boroughAndStatePattern;
 
+    /**
+     * Creates a parser for the given borough names.
+     *
+     * @param boroughNames the borough names and variants to recognize
+     */
     public BoroughParser(Set<String> boroughNames) {
         super();
         boroughAndNycPattern = buildEndsWithBoroughAndNycPattern(boroughNames);
@@ -48,18 +58,36 @@ public class BoroughParser extends AbstractRegexParser {
         }
     }
 
+    /**
+     * Builds a pattern matching a borough name followed by NYC at the end of the text.
+     *
+     * @param boroughNames the borough names and variants to match
+     * @return the compiled case-insensitive pattern
+     */
     protected Pattern buildEndsWithBoroughAndNycPattern(Set<String> boroughNames) {
         String literals = PatternUtils.literalMatchGroup(boroughNames);
         return Pattern.compile(String.format("(?:.*)%s(?:\\s|,)+%s(?:\\s|,)*$", literals, ParserConfig.NY_CITY),
             Pattern.CASE_INSENSITIVE);
     }
 
+    /**
+     * Builds a pattern matching a borough name followed by a state at the end of the text.
+     *
+     * @param boroughNames the borough names and variants to match
+     * @return the compiled case-insensitive pattern
+     */
     protected Pattern buildEndsWithBoroughAndStatePattern(Set<String> boroughNames) {
         String literals = PatternUtils.literalMatchGroup(boroughNames);
         return Pattern.compile(String.format("(?:.*)%s(?:\\s|,)+%s(?:\\s|,)*$", literals, ParserConfig.STATES),
             Pattern.CASE_INSENSITIVE);
     }
 
+    /**
+     * Builds a pattern matching a borough name at the end of the text.
+     *
+     * @param boroughNames the borough names and variants to match
+     * @return the compiled case-insensitive pattern
+     */
     protected Pattern buildEndsWithBoroughPattern(Set<String> boroughNames) {
         String literals = PatternUtils.literalMatchGroup(boroughNames);
         return Pattern.compile(String.format("(?:.*)%s(?:\\s|,)*$", literals), Pattern.CASE_INSENSITIVE);

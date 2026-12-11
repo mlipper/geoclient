@@ -26,6 +26,14 @@ public class Token {
     private final int start;
     private final int end;
 
+    /**
+     * Creates a token.
+     *
+     * @param type  the kind of token
+     * @param value the matched text
+     * @param start the index of the first character of the match within its chunk
+     * @param end   the index of the last character of the match within its chunk
+     */
     public Token(TokenType type, String value, int start, int end) {
         super();
         this.type = type;
@@ -34,18 +42,38 @@ public class Token {
         this.end = end;
     }
 
+    /**
+     * Returns the kind of this token.
+     *
+     * @return the token type
+     */
     public TokenType getType() {
         return type;
     }
 
+    /**
+     * Returns the matched text of this token.
+     *
+     * @return the matched text
+     */
     public String getValue() {
         return value;
     }
 
+    /**
+     * Returns the index of the first character of this token within its chunk.
+     *
+     * @return the start index
+     */
     public int start() {
         return start;
     }
 
+    /**
+     * Returns the index of the last character of this token within its chunk.
+     *
+     * @return the end index
+     */
     public int end() {
         return end;
     }

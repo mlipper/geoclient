@@ -29,17 +29,36 @@ import gov.nyc.doitt.gis.geoclient.parser.token.ChunkType;
 import gov.nyc.doitt.gis.geoclient.parser.token.Token;
 import gov.nyc.doitt.gis.geoclient.parser.token.TokenType;
 
+/**
+ * Base class for parsers that recognize tokens in a chunk using regular expressions.
+ *
+ * @author mlipper
+ */
 public abstract class AbstractRegexParser implements Parser {
     private static final Logger LOGGER = LoggerFactory.getLogger(AbstractRegexParser.class);
 
     @Override
     public abstract void parse(ParseContext parseContext);
 
+    /**
+     * Logs that the pattern did not match the current chunk.
+     *
+     * @param parseContext the context whose current chunk was tested
+     * @param pattern      the pattern that failed to match
+     */
     protected void patternNotMatched(ParseContext parseContext, Pattern pattern) {
         LOGGER.debug("{} could not match tokens in chunk '{}' using pattern {}", getName(),
             parseContext.currentChunkText(), pattern);
     }
 
+    /**
+     * Creates a token from the given capture group of a match result.
+     *
+     * @param type        the type of token to create
+     * @param matchResult the result of a successful match
+     * @param groupNumber the capture group supplying the token's value and span
+     * @return the new token
+     */
     protected Token newToken(TokenType type, MatchResult matchResult, int groupNumber) {
         Token token = new Token(type, matchResult.group(groupNumber), matchResult.start(groupNumber),
             matchResult.end(groupNumber));
@@ -50,6 +69,14 @@ public abstract class AbstractRegexParser implements Parser {
         return token;
     }
 
+    /**
+     * Makes the given portion of the current chunk the new current chunk, or marks
+     * parsing complete if that portion contains no text.
+     *
+     * @param parseContext the context holding the current chunk
+     * @param newStart     the beginning index of the portion, inclusive
+     * @param newEnd       the ending index of the portion, exclusive
+     */
     protected void nextChunk(ParseContext parseContext, int newStart, int newEnd) {
         Chunk currentChunk = parseContext.getCurrent();
         LOGGER.debug("Creating subChunk '{}'", currentChunk.highlight(newStart, newEnd));
@@ -62,6 +89,14 @@ public abstract class AbstractRegexParser implements Parser {
         parseContext.setCurrent(subChunk);
     }
 
+    /**
+     * Types the current chunk, adds a token for each matching group and either
+     * completes parsing or continues with the text preceding the match, depending
+     * on the match type.
+     *
+     * @param match     the successful match, including its token groups and match type
+     * @param chunkType the type to assign to the matched chunk
+     */
     protected void handleMatch(Match match, ChunkType chunkType) {
         Chunk currentChunk = match.currentChunk();
         currentChunk.setType(chunkType);
@@ -89,6 +124,11 @@ public abstract class AbstractRegexParser implements Parser {
         parseContext.setParsed(true);
     }
 
+    /**
+     * Returns the simple class name of this parser.
+     *
+     * @return the parser name
+     */
     public String getName() {
         return this.getClass().getSimpleName();
     }

@@ -18,16 +18,33 @@ package gov.nyc.doitt.gis.geoclient.search;
 import java.util.Date;
 import java.util.concurrent.atomic.AtomicLong;
 
+/**
+ * Generates unique identifiers for searches from a prefix, an incrementing
+ * sequence number and the current time.
+ *
+ * @author mlipper
+ */
 public class SearchId {
     private final String prefix;
     private final AtomicLong sequence;
 
+    /**
+     * Creates a generator whose identifiers start with the given prefix.
+     *
+     * @param prefix
+     *            the prefix for all generated identifiers
+     */
     public SearchId(String prefix) {
         super();
         this.prefix = prefix;
         this.sequence = new AtomicLong(0);
     }
 
+    /**
+     * Returns the next identifier in the form {@code prefix-sequence-timestamp}.
+     *
+     * @return a new search identifier
+     */
     public String next() {
         return String.format("%s-%d-%d", prefix, sequence.incrementAndGet(), new Date().getTime());
     }

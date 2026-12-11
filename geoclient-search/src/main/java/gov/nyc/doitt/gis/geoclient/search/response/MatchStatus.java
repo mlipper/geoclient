@@ -15,6 +15,17 @@
  */
 package gov.nyc.doitt.gis.geoclient.search.response;
 
+/**
+ * Classification of an individual search result based on how well it matched
+ * the search input.
+ *
+ * @author mlipper
+ */
 public enum MatchStatus {
-    EXACT_MATCH, POSSIBLE_MATCH, REJECTED
+    /** The result satisfies the exact match policy. */
+    EXACT_MATCH,
+    /** The result is a plausible match but does not satisfy the exact match policy. */
+    POSSIBLE_MATCH,
+    /** The result was rejected by Geosupport or by the search policy. */
+    REJECTED
 }

@@ -24,6 +24,9 @@ import gov.nyc.doitt.gis.geoclient.parser.token.ChunkType;
 import gov.nyc.doitt.gis.geoclient.parser.token.Token;
 
 /**
+ * Maintains the state of the parsing process, including the input, the list of chunks created so far,
+ * and the index of the current chunk being parsed.<p>
+ *
  * This class is not thread-safe.
  *
  * @author mlipper
@@ -34,6 +37,11 @@ public class ParseContext {
     private final AtomicInteger currentChunkIndex;
     private boolean parsed;
 
+    /**
+     * Creates a context whose first chunk is the sanitized input value.
+     *
+     * @param input the input to be parsed
+     */
     public ParseContext(Input input) {
         super();
         this.input = input;
@@ -42,35 +50,75 @@ public class ParseContext {
         this.currentChunkIndex = new AtomicInteger(0);
     }
 
+    /**
+     * Returns the text of the current chunk.
+     *
+     * @return the current chunk's text
+     */
     public String currentChunkText() {
         return getCurrent().getText();
     }
 
+    /**
+     * Returns {@code true} if the input has been completely parsed.
+     *
+     * @return {@code true} if parsing is complete, otherwise {@code false}
+     */
     public boolean isParsed() {
         return parsed;
     }
 
+    /**
+     * Sets whether the input has been completely parsed.
+     *
+     * @param parsed {@code true} if no further parsing is needed
+     */
     public void setParsed(boolean parsed) {
         this.parsed = parsed;
     }
 
+    /**
+     * Adds the chunk and makes it the current chunk.
+     *
+     * @param chunk the chunk to add and make current
+     */
     public void setCurrent(Chunk chunk) {
         this.chunks.add(chunk);
         this.currentChunkIndex.incrementAndGet();
     }
 
+    /**
+     * Returns the chunk currently being parsed.
+     *
+     * @return the current chunk
+     */
     public Chunk getCurrent() {
         return this.chunks.get(this.currentChunkIndex.intValue());
     }
 
+    /**
+     * Adds the chunk without changing the current chunk.
+     *
+     * @param chunk the chunk to add
+     */
     public void add(Chunk chunk) {
         this.chunks.add(chunk);
     }
 
+    /**
+     * Returns all chunks created so far, starting with the original input.
+     *
+     * @return the chunks in order of creation
+     */
     public List<Chunk> getChunks() {
         return chunks;
     }
 
+    /**
+     * Returns the tokens of all chunks in this context.
+     *
+     * @return the tokens of every chunk, in chunk order
+     */
     public List<Token> getTokens() {
         List<Token> tokens = new ArrayList<>();
         for (Chunk chunk : this.chunks) {

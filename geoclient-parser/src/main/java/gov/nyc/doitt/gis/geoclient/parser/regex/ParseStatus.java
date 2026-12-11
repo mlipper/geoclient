@@ -15,6 +15,14 @@
  */
 package gov.nyc.doitt.gis.geoclient.parser.regex;
 
+/**
+ * Indicates whether parsing has consumed all of the input.
+ *
+ * @author mlipper
+ */
 public enum ParseStatus {
-    END_OF_INPUT, PARSING
+    /** All of the input has been consumed. */
+    END_OF_INPUT,
+    /** Parsing is still in progress. */
+    PARSING
 }

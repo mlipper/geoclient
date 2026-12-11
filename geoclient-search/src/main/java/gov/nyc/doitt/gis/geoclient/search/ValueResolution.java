@@ -18,10 +18,23 @@ package gov.nyc.doitt.gis.geoclient.search;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Collects {@link InputValue}s, separating those that are resolved (usable as
+ * search arguments) from those that are not.
+ *
+ * @author mlipper
+ */
 public class ValueResolution {
     private final List<InputValue> resolved = new ArrayList<>();
     private final List<InputValue> unresolved = new ArrayList<>();
 
+    /**
+     * Adds the value to the resolved or unresolved list depending on
+     * {@link InputValue#isResolved()}.
+     *
+     * @param inputValue
+     *            the value to add
+     */
     public void add(InputValue inputValue) {
         if (inputValue.isResolved()) {
             resolved.add(inputValue);
@@ -31,26 +44,60 @@ public class ValueResolution {
         }
     }
 
+    /**
+     * Returns the resolved values.
+     *
+     * @return the live list of resolved values
+     */
     public List<InputValue> resolved() {
         return this.resolved;
     }
 
+    /**
+     * Returns the resolved value at the given index.
+     *
+     * @param index
+     *            position in the resolved list
+     * @return the resolved value
+     */
     public InputValue resolvedValue(int index) {
         return this.resolved.get(index);
     }
 
+    /**
+     * Returns the unresolved value at the given index.
+     *
+     * @param index
+     *            position in the unresolved list
+     * @return the unresolved value
+     */
     public InputValue unresolvedValue(int index) {
         return this.unresolved.get(index);
     }
 
+    /**
+     * Returns the number of resolved values.
+     *
+     * @return the resolved count
+     */
     public int resolvedCount() {
         return this.resolved.size();
     }
 
+    /**
+     * Returns the number of unresolved values.
+     *
+     * @return the unresolved count
+     */
     public int unresolvedCount() {
         return this.unresolved.size();
     }
 
+    /**
+     * Returns the number of resolved and unresolved values combined.
+     *
+     * @return the total count
+     */
     public int totalCount() {
         return this.resolvedCount() + this.unresolvedCount();
     }

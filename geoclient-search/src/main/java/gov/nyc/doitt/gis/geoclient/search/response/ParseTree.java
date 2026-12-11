@@ -19,14 +19,30 @@ import java.util.List;
 
 import gov.nyc.doitt.gis.geoclient.parser.token.Chunk;
 
+/**
+ * Holder for the {@link Chunk}s produced by tokenizing and parsing the search
+ * input.
+ *
+ * @author mlipper
+ */
 public class ParseTree {
 
     private List<Chunk> chunks;
 
+    /**
+     * Returns the chunks produced by parsing the search input.
+     *
+     * @return the parsed chunks
+     */
     public List<Chunk> getChunks() {
         return chunks;
     }
 
+    /**
+     * Sets the chunks produced by parsing the search input.
+     *
+     * @param chunks the parsed chunks
+     */
     public void setChunks(List<Chunk> chunks) {
         this.chunks = chunks;
     }

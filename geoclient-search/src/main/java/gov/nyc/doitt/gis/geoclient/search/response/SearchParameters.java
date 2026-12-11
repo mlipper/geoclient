@@ -20,7 +20,14 @@ import gov.nyc.doitt.gis.geoclient.search.policy.DefaultSearchDepthPolicy;
 import gov.nyc.doitt.gis.geoclient.search.policy.DefaultSimilarNamesPolicy;
 import gov.nyc.doitt.gis.geoclient.search.policy.SearchPolicy;
 
+/**
+ * Request parameters for a single-field search, including the input text and
+ * options that tune the search policies and the content of the response.
+ *
+ * @author mlipper
+ */
 public class SearchParameters {
+    /** Largest value allowed for {@code maxDepth}. */
     public static final int MAX_CONFIGURABLE_DEPTH = 6;
     private String input;
     private int maxDepth = DefaultSearchDepthPolicy.DEFAULT_MAX_DEPTH;
@@ -32,10 +39,18 @@ public class SearchParameters {
     private boolean returnRejections = false;
     private boolean returnPossiblesWithExactMatch = false;
 
+    /**
+     * Creates parameters with no input and default policy settings.
+     */
     public SearchParameters() {
         super();
     }
 
+    /**
+     * Creates parameters for the given input and default policy settings.
+     *
+     * @param input the single-field search text
+     */
     public SearchParameters(String input) {
         super();
         this.input = input;
@@ -59,62 +74,141 @@ public class SearchParameters {
         }
     }
 
+    /**
+     * Returns the maximum search depth.
+     *
+     * @return the maximum search depth
+     */
     public int getMaxDepth() {
         return maxDepth;
     }
 
+    /**
+     * Sets the maximum search depth.
+     *
+     * @param maxDepth the maximum search depth
+     */
     public void setMaxDepth(int maxDepth) {
         this.maxDepth = maxDepth;
     }
 
+    /**
+     * Returns the maximum edit distance used when searching for similar street
+     * names.
+     *
+     * @return the similar names distance
+     */
     public int getSimilarNamesDistance() {
         return similarNamesDistance;
     }
 
+    /**
+     * Sets the maximum edit distance used when searching for similar street
+     * names.
+     *
+     * @param similarNamesDistance the similar names distance
+     */
     public void setSimilarNamesDistance(int similarNamesDistance) {
         this.similarNamesDistance = similarNamesDistance;
     }
 
+    /**
+     * Returns the deepest search level at which a result can be an exact match.
+     *
+     * @return the exact match maximum level
+     */
     public int getExactMatchMaxLevel() {
         return exactMatchMaxLevel;
     }
 
+    /**
+     * Sets the deepest search level at which a result can be an exact match.
+     *
+     * @param exactMatchMaxLevel the exact match maximum level
+     */
     public void setExactMatchMaxLevel(int exactMatchMaxLevel) {
         this.exactMatchMaxLevel = exactMatchMaxLevel;
     }
 
+    /**
+     * Returns whether a lone successful result is treated as an exact match.
+     *
+     * @return {@code true} if a single success is an exact match
+     */
     public boolean isExactMatchForSingleSuccess() {
         return exactMatchForSingleSuccess;
     }
 
+    /**
+     * Sets whether a lone successful result is treated as an exact match.
+     *
+     * @param exactMatchForSingleSuccess {@code true} if a single success is an
+     *        exact match
+     */
     public void setExactMatchForSingleSuccess(boolean exactMatchForSingleSuccess) {
         this.exactMatchForSingleSuccess = exactMatchForSingleSuccess;
     }
 
+    /**
+     * Returns the single-field search text.
+     *
+     * @return the search input
+     */
     public String getInput() {
         return input;
     }
 
+    /**
+     * Sets the single-field search text.
+     *
+     * @param input the search input
+     */
     public void setInput(String input) {
         this.input = input;
     }
 
+    /**
+     * Returns whether the parse tree should be included in the response.
+     *
+     * @return {@code true} if tokens are returned
+     */
     public boolean isReturnTokens() {
         return returnTokens;
     }
 
+    /**
+     * Sets whether the parse tree should be included in the response.
+     *
+     * @param returnTokens {@code true} to return tokens
+     */
     public void setReturnTokens(boolean returnTokens) {
         this.returnTokens = returnTokens;
     }
 
+    /**
+     * Returns whether the applied policies should be included in the response.
+     *
+     * @return {@code true} if policies are returned
+     */
     public boolean isReturnPolicy() {
         return returnPolicy;
     }
 
+    /**
+     * Sets whether the applied policies should be included in the response.
+     *
+     * @param returnPolicy {@code true} to return policies
+     */
     public void setReturnPolicy(boolean returnPolicy) {
         this.returnPolicy = returnPolicy;
     }
 
+    /**
+     * Builds a {@link SearchPolicy} configured with the policy settings of
+     * these parameters.
+     *
+     * @return a new, configured search policy
+     */
     public SearchPolicy buildSearchPolicy() {
         SearchPolicy policy = new SearchPolicy();
         configure((DefaultExactMatchPolicy) policy.getExactMatchPolicy());
@@ -180,18 +274,41 @@ public class SearchParameters {
         return true;
     }
 
+    /**
+     * Returns whether rejected results should be included in the response.
+     *
+     * @return {@code true} if rejections are returned
+     */
     public boolean isReturnRejections() {
         return returnRejections;
     }
 
+    /**
+     * Sets whether rejected results should be included in the response.
+     *
+     * @param returnRejections {@code true} to return rejections
+     */
     public void setReturnRejections(boolean returnRejections) {
         this.returnRejections = returnRejections;
     }
 
+    /**
+     * Returns whether possible matches should be included in the response even
+     * when an exact match exists.
+     *
+     * @return {@code true} if possible matches are returned with an exact match
+     */
     public boolean isReturnPossiblesWithExactMatch() {
         return returnPossiblesWithExactMatch;
     }
 
+    /**
+     * Sets whether possible matches should be included in the response even
+     * when an exact match exists.
+     *
+     * @param returnPossiblesWithExactMatch {@code true} to return possible
+     *        matches with an exact match
+     */
     public void setReturnPossiblesWithExactMatch(boolean returnPossiblesWithExactMatch) {
         this.returnPossiblesWithExactMatch = returnPossiblesWithExactMatch;
     }

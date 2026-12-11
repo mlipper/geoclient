@@ -29,6 +29,11 @@ public class InvalidSearchParametersException extends RuntimeException {
 
     private static final long serialVersionUID = 1L;
 
+    /**
+     * Creates a new exception with the given detail message.
+     *
+     * @param message description of the invalid parameter value
+     */
     public InvalidSearchParametersException(String message) {
         super(message);
     }

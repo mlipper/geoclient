@@ -19,14 +19,22 @@ import gov.nyc.doitt.gis.geoclient.parser.util.Assert;
 import gov.nyc.doitt.gis.geoclient.parser.util.TextUtils;
 
 /**
- * @author mlipper
+ * A single-field location input, holding both the raw and sanitized text.
  *
+ * @author mlipper
  */
 public class Input {
     private final String id;
     private final String value;
     private final String unsanitizedValue;
 
+    /**
+     * Creates an input.
+     *
+     * @param id          the input identifier, which must not be empty or null
+     * @param inputString the raw input text, which must not be blank after
+     *                    sanitization
+     */
     public Input(String id, String inputString) {
         super();
         Assert.hasText(id, "id argument cannot be empty or null.");
@@ -37,14 +45,29 @@ public class Input {
         Assert.hasText(this.value, "inputString cannot be empty or null after sanitization.");
     }
 
+    /**
+     * Returns the input identifier.
+     *
+     * @return the input identifier
+     */
     public String getId() {
         return id;
     }
 
+    /**
+     * Returns the sanitized input text.
+     *
+     * @return the sanitized input text
+     */
     public String getValue() {
         return value;
     }
 
+    /**
+     * Returns the input text as originally provided.
+     *
+     * @return the unsanitized input text
+     */
     public String getUnsanitizedValue() {
         return unsanitizedValue;
     }

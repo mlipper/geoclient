@@ -15,6 +15,11 @@
  */
 package gov.nyc.doitt.gis.geoclient.search.policy;
 
+/**
+ * Base class for policies that uses the simple class name as the policy name.
+ *
+ * @author mlipper
+ */
 public abstract class AbstractPolicy implements Policy {
 
     @Override

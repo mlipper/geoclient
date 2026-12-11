@@ -24,10 +24,23 @@ import gov.nyc.doitt.gis.geoclient.search.Search;
 import gov.nyc.doitt.gis.geoclient.search.SearchResult;
 import gov.nyc.doitt.gis.geoclient.search.spi.ResponseStatusReader;
 
+/**
+ * Builds subsearch tasks by combining the similar names and compass direction
+ * task builders.
+ *
+ * @author mlipper
+ */
 public class DefaultSpawnedTaskBuilder extends TaskBuilderSupport implements SpawnedSearchTaskBuilder {
     private final SimilarNamesTaskBuilder similarNamesTaskBuilder;
     private final CompassDirectionTaskBuilder compassDirectionTaskBuilder;
 
+    /**
+     * Creates a builder and the delegate builders it combines.
+     *
+     * @param countyResolver resolves the county (borough) for location tokens
+     * @param geosupport the invoker used to call Geosupport
+     * @param statusReader reads the status from Geosupport results
+     */
     public DefaultSpawnedTaskBuilder(CountyResolver countyResolver, GeosupportInvoker geosupport,
             ResponseStatusReader statusReader) {
         super(countyResolver, geosupport, statusReader);

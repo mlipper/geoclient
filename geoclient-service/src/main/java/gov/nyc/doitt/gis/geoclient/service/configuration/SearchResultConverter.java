@@ -32,6 +32,12 @@ import gov.nyc.doitt.gis.geoclient.search.response.SearchResponse;
 import gov.nyc.doitt.gis.geoclient.search.response.SearchSummary;
 import gov.nyc.doitt.gis.geoclient.search.response.Status;
 
+/**
+ * Converts the parameters and result of a single-field search into a
+ * {@link SearchResponse} suitable for serialization to clients.
+ *
+ * @author mlipper
+ */
 public class SearchResultConverter implements Converter<ParamsAndResult, SearchResponse> {
     @Override
     public SearchResponse convert(ParamsAndResult source) {
@@ -55,6 +61,13 @@ public class SearchResultConverter implements Converter<ParamsAndResult, SearchR
         }
     }
 
+    /**
+     * Sets the response's search summaries, honoring the exact match and
+     * rejection options requested in the search parameters.
+     *
+     * @param source the search parameters and result
+     * @param target the response to populate
+     */
     protected void setSearches(ParamsAndResult source, SearchResponse target) {
         SearchParameters searchParameters = source.getSearchParameters();
         SearchResult searchResult = source.getSearchResult();
@@ -79,6 +92,13 @@ public class SearchResultConverter implements Converter<ParamsAndResult, SearchR
 
     }
 
+    /**
+     * Sets the summaries of the search policies applied, if the search
+     * parameters request them.
+     *
+     * @param source the search parameters and result
+     * @param target the response to populate
+     */
     protected void setPolicy(ParamsAndResult source, SearchResponse target) {
         if (source.getSearchParameters().isReturnPolicy()) {
             SearchPolicy searchPolicy = source.getSearchResult().getSearchPolicy();
@@ -90,6 +110,13 @@ public class SearchResultConverter implements Converter<ParamsAndResult, SearchR
         }
     }
 
+    /**
+     * Sets the parse tree of location tokens, if the search parameters request
+     * it.
+     *
+     * @param source the search parameters and result
+     * @param target the response to populate
+     */
     protected void setParseTree(ParamsAndResult source, SearchResponse target) {
         if (source.getSearchParameters().isReturnTokens()) {
             SearchResult searchResult = source.getSearchResult();
@@ -97,6 +124,15 @@ public class SearchResultConverter implements Converter<ParamsAndResult, SearchR
         }
     }
 
+    /**
+     * Summarizes either the successful or the rejected searches of a result,
+     * marking the exact match when present.
+     *
+     * @param searchResult the search result
+     * @param success {@code true} to summarize successful searches,
+     *            {@code false} to summarize rejected searches
+     * @return the search summaries
+     */
     protected List<SearchSummary> summarize(SearchResult searchResult, boolean success) {
         List<Search> searches = success ? searchResult.getSuccessfulSearches() : searchResult.getRejectedSearches();
         Search exactMatch = success ? searchResult.getExactMatch() : null;
@@ -111,6 +147,13 @@ public class SearchResultConverter implements Converter<ParamsAndResult, SearchR
         return summaries;
     }
 
+    /**
+     * Summarizes a single search using the given match status.
+     *
+     * @param search the search to summarize
+     * @param matchStatus the status to assign to the summary
+     * @return the search summary
+     */
     protected SearchSummary summarize(Search search, MatchStatus matchStatus) {
         SearchSummary summary = new SearchSummary();
         summary.setLevel(String.format("%d", search.getLevel()));
@@ -120,6 +163,12 @@ public class SearchResultConverter implements Converter<ParamsAndResult, SearchR
         return summary;
     }
 
+    /**
+     * Summarizes a search policy by its name and description.
+     *
+     * @param policy the policy to summarize
+     * @return the policy summary
+     */
     protected PolicySummary summarize(Policy policy) {
         PolicySummary policySummary = new PolicySummary();
         policySummary.setName(policy.getName());

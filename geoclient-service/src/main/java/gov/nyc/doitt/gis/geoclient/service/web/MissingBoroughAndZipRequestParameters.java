@@ -31,8 +31,10 @@ import org.springframework.web.ErrorResponseException;
  */
 public class MissingBoroughAndZipRequestParameters extends ErrorResponseException {
 
+    /** The error message returned for this exception. */
     public static final String MESSAGE = "Missing both borough and zip request parameters: at least one must be provided.";
 
+    /** Creates an exception with an HTTP {@code 400 Bad Request} status. */
     public MissingBoroughAndZipRequestParameters() {
         super(HttpStatusCode.valueOf(HttpStatus.BAD_REQUEST.value()));
     }

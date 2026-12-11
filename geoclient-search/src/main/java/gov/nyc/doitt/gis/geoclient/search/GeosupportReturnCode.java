@@ -17,15 +17,30 @@ package gov.nyc.doitt.gis.geoclient.search;
 
 import gov.nyc.doitt.gis.geoclient.api.ReturnCodeValue;
 
+/**
+ * A Geosupport return code, reason code and message for a single call.
+ *
+ * @author mlipper
+ */
 public class GeosupportReturnCode {
     private String returnCode;
     private String reasonCode;
     private String message;
 
+    /**
+     * Indicates whether the return code means a compass direction is required.
+     *
+     * @return {@code true} if a compass direction is required
+     */
     public boolean isCompassDirectionRequired() {
         return ReturnCodeValue.COMPASS_DIRECTION_REQUIRED.is(this.returnCode);
     }
 
+    /**
+     * Indicates whether the return code is neither a success nor a warning.
+     *
+     * @return {@code true} if Geosupport rejected the request
+     */
     public boolean isRejected() {
         if (ReturnCodeValue.SUCCESS.is(this.returnCode) || ReturnCodeValue.WARN.is(this.returnCode)) {
             return false;
@@ -33,38 +48,87 @@ public class GeosupportReturnCode {
         return true;
     }
 
+    /**
+     * Indicates whether the street was not recognized but similar names were
+     * found.
+     *
+     * @return {@code true} if similar names are available
+     */
     public boolean hasSimilarNames() {
         return ReturnCodeValue.NOT_RECOGNIZED_WITH_SIMILAR_NAMES.is(this.returnCode);
     }
 
+    /**
+     * Indicates whether a reason code has been set.
+     *
+     * @return {@code true} if the reason code is not null
+     */
     public boolean hasReasonCode() {
         return this.reasonCode != null;
     }
 
+    /**
+     * Indicates whether a message has been included.
+     *
+     * @return {@code true} if the message is not null
+     */
     public boolean hasMessage() {
         return this.message != null;
     }
 
+    /**
+     * Returns the Geosupport return code.
+     *
+     * @return the return code
+     */
     public String getReturnCode() {
         return returnCode;
     }
 
+    /**
+     * Sets the Geosupport return code.
+     *
+     * @param geosupportReturnCode
+     *            the return code
+     */
     public void setReturnCode(String geosupportReturnCode) {
         this.returnCode = geosupportReturnCode;
     }
 
+    /**
+     * Returns the Geosupport reason code.
+     *
+     * @return the reason code
+     */
     public String getReasonCode() {
         return reasonCode;
     }
 
+    /**
+     * Sets the Geosupport reason code.
+     *
+     * @param reasonCode
+     *            the reason code
+     */
     public void setReasonCode(String reasonCode) {
         this.reasonCode = reasonCode;
     }
 
+    /**
+     * Returns the Geosupport message.
+     *
+     * @return the message
+     */
     public String getMessage() {
         return message;
     }
 
+    /**
+     * Sets the Geosupport message.
+     *
+     * @param message
+     *            the message
+     */
     public void setMessage(String message) {
         this.message = message;
     }

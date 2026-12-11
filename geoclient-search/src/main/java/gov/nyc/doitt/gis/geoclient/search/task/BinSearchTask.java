@@ -26,9 +26,22 @@ import gov.nyc.doitt.gis.geoclient.search.request.BinRequest;
 import gov.nyc.doitt.gis.geoclient.search.request.Request;
 import gov.nyc.doitt.gis.geoclient.search.spi.ResponseStatusReader;
 
+/**
+ * Search task that looks up a {@link BinRequest} (building identification
+ * number) using Geosupport Function BN.
+ *
+ * @author mlipper
+ */
 public class BinSearchTask extends SearchTask {
     private static final Logger LOGGER = LoggerFactory.getLogger(BinSearchTask.class);
 
+    /**
+     * Creates a task for the given BIN request.
+     *
+     * @param request the {@link BinRequest} to submit to Geosupport
+     * @param geosupport the invoker used to call Geosupport
+     * @param statusReader reads the status from the Geosupport result
+     */
     public BinSearchTask(Request request, GeosupportInvoker geosupport, ResponseStatusReader statusReader) {
         super(request, geosupport, statusReader);
     }

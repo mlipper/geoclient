@@ -23,8 +23,17 @@ import gov.nyc.doitt.gis.geoclient.search.Search;
 import gov.nyc.doitt.gis.geoclient.search.SearchResult;
 import gov.nyc.doitt.gis.geoclient.search.request.Request;
 
+/**
+ * Default search depth policy that limits how many levels of sub-searches may
+ * be spawned from rejected searches.
+ *
+ * @author mlipper
+ */
 public class DefaultSearchDepthPolicy extends AbstractPolicy implements SearchDepthPolicy {
+    /** Default value for whether searches with assigned values can spawn sub-searches. */
     public static final boolean DEFAULT_ASSIGNED_VALUE_REQUESTS_CAN_SPAWN_SUBSEARCH = false;
+
+    /** Default maximum number of sub-search levels. */
     public static final int DEFAULT_MAX_DEPTH = 3;
 
     /**
@@ -42,10 +51,21 @@ public class DefaultSearchDepthPolicy extends AbstractPolicy implements SearchDe
      */
     private int maximumDepth = DEFAULT_MAX_DEPTH;
 
+    /**
+     * Returns true if the given result has searches that can spawn sub-searches.
+     *
+     * @param searchResult the result whose searches are examined
+     * @return true if at least one search can spawn a sub-search
+     */
     public boolean continueSearch(SearchResult searchResult) {
         return !inputForSubSearches(searchResult).isEmpty();
     }
 
+    /**
+     * Returns the maximum number of sub-search levels.
+     *
+     * @return the maximum number of sub-search levels
+     */
     public int getMaximumDepth() {
         return maximumDepth;
     }
@@ -63,7 +83,6 @@ public class DefaultSearchDepthPolicy extends AbstractPolicy implements SearchDe
         return subSearchable;
     }
 
-    // TODO TESTME
     @Override
     public String getDescription() {
         String s = this.maximumDepth == 1 ? "" : "s";
@@ -75,10 +94,22 @@ public class DefaultSearchDepthPolicy extends AbstractPolicy implements SearchDe
         return buff.toString();
     }
 
+    /**
+     * Returns true if the given search level does not exceed the maximum depth.
+     *
+     * @param level the search level to check
+     * @return true if the level is less than or equal to the maximum depth
+     */
     public boolean levelEnabled(int level) {
         return this.maximumDepth >= level;
     }
 
+    /**
+     * Returns true if the given request is allowed to spawn a sub-search at the next level.
+     *
+     * @param request the request that would spawn the sub-search
+     * @return true if the next level is within the maximum depth and the request may spawn it
+     */
     public boolean nextLevelEnabled(Request request) {
         if (!isAssignedValueRequestsCanSpawnSubsearch() && request.containsAssignedValue()) {
             return false;
@@ -86,14 +117,30 @@ public class DefaultSearchDepthPolicy extends AbstractPolicy implements SearchDe
         return levelEnabled(request.getLevel() + 1);
     }
 
+    /**
+     * Sets the maximum number of sub-search levels.
+     *
+     * @param maximumDepth the maximum number of sub-search levels
+     */
     public void setMaximumDepth(int maximumDepth) {
         this.maximumDepth = maximumDepth;
     }
 
+    /**
+     * Returns whether searches with assigned values can spawn sub-searches.
+     *
+     * @return true if searches with assigned values can spawn sub-searches
+     */
     public boolean isAssignedValueRequestsCanSpawnSubsearch() {
         return assignedValueRequestsCanSpawnSubsearch;
     }
 
+    /**
+     * Sets whether searches with assigned values can spawn sub-searches.
+     *
+     * @param assignedValueRequestsCanSpawnSubsearch true if searches with assigned values can spawn
+     *        sub-searches
+     */
     public void setAssignedValueRequestsCanSpawnSubsearch(boolean assignedValueRequestsCanSpawnSubsearch) {
         this.assignedValueRequestsCanSpawnSubsearch = assignedValueRequestsCanSpawnSubsearch;
     }

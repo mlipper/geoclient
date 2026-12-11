@@ -28,13 +28,28 @@ import gov.nyc.doitt.gis.geoclient.search.Search;
 import gov.nyc.doitt.gis.geoclient.search.request.Request;
 import gov.nyc.doitt.gis.geoclient.search.spi.ResponseStatusReader;
 
+/**
+ * Base class for tasks that call a Geosupport function for a {@link Request}
+ * and return the outcome as a {@link Search}.
+ *
+ * @author mlipper
+ */
 public abstract class SearchTask implements Callable<Search> {
     private static final Logger LOGGER = LoggerFactory.getLogger(SearchTask.class);
 
+    /** The request this task will submit to Geosupport. */
     protected final Request request;
+    /** The invoker used to call Geosupport functions. */
     protected final GeosupportInvoker geosupport;
     private final ResponseStatusReader statusReader;
 
+    /**
+     * Creates a task for the given request.
+     *
+     * @param request the request to submit to Geosupport
+     * @param geosupport the invoker used to call Geosupport
+     * @param statusReader reads the status from the Geosupport result
+     */
     public SearchTask(Request request, GeosupportInvoker geosupport, ResponseStatusReader statusReader) {
         super();
         this.request = request;
@@ -50,5 +65,10 @@ public abstract class SearchTask implements Callable<Search> {
         return new Search(request, new Response(responseStatus, actualResult));
     }
 
+    /**
+     * Calls the Geosupport function appropriate for this task's request.
+     *
+     * @return the Geosupport result fields keyed by name
+     */
     protected abstract Map<String, Object> doCall();
 }

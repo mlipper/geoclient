@@ -42,6 +42,11 @@ public class SanitizeParametersRequestWrapper extends HttpServletRequestWrapper 
 
     private final Map<String, String[]> sanitizedMap;
 
+    /**
+     * Wraps the given request, eagerly sanitizing all of its parameter values.
+     *
+     * @param request the request whose parameters will be sanitized
+     */
     public SanitizeParametersRequestWrapper(HttpServletRequest request) {
         super(request);
         logger.debug("Sanitizing request {}.", request.getRequestId());

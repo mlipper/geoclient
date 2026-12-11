@@ -52,26 +52,48 @@ package gov.nyc.doitt.gis.geoclient.parser.token;
  * @see gov.nyc.doitt.gis.geoclient.parser.regex.UnrecognizedTextParser
  */
 public enum TokenType {
+    /** Logical "and" connector. */
     AND,
+    /** The "between" keyword. */
     BETWEEN,
+    /** Building Identification Number. */
     BIN,
+    /** Tax block number. */
     BLOCK,
+    /** Numeric borough code. */
     BOROUGH_CODE,
+    /** Borough name. */
     BOROUGH_NAME,
+    /** City name. */
     CITY_NAME,
+    /** Compass direction such as N, S, E or W. */
     COMPASS_DIRECTION,
+    /** First cross street. */
     CROSS_STREET_ONE,
+    /** Second cross street. */
     CROSS_STREET_TWO,
+    /** Country name. */
     COUNTRY,
+    /** House number. */
     HOUSE_NUMBER,
+    /** House number suffix. */
     HOUSE_NUMBER_SUFFIX,
+    /** Tax lot number. */
     LOT,
+    /** Neighborhood name. */
     NEIGHBORHOOD_NAME,
+    /** The "on" keyword. */
     ON,
+    /** Street name following the "on" keyword. */
     ON_STREET,
+    /** State name or abbreviation. */
     STATE,
+    /** Street name. */
     STREET_NAME,
+    /** Place name; previously called UNRECOGNIZED. */
     PLACE,
+    /** ZIP code. */
     ZIP,
+    /** ZIP+4 code. */
     PLUS4
 }

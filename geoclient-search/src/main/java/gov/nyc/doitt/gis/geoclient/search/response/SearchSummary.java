@@ -17,40 +17,86 @@ package gov.nyc.doitt.gis.geoclient.search.response;
 
 import java.util.Map;
 
+/**
+ * Summary of a single search task result: its match status, the request sent
+ * to Geosupport and the response returned.
+ *
+ * @author mlipper
+ */
 public class SearchSummary {
     private String level;
     private MatchStatus status;
     private String request;
     private Map<String, Object> response;
 
+    /**
+     * Returns the match status of this result.
+     *
+     * @return the match status
+     */
     public MatchStatus getStatus() {
         return status;
     }
 
+    /**
+     * Sets the match status of this result.
+     *
+     * @param status the match status
+     */
     public void setStatus(MatchStatus status) {
         this.status = status;
     }
 
+    /**
+     * Returns the description of the request that produced this result.
+     *
+     * @return the request description
+     */
     public String getRequest() {
         return request;
     }
 
+    /**
+     * Sets the description of the request that produced this result.
+     *
+     * @param request the request description
+     */
     public void setRequest(String request) {
         this.request = request;
     }
 
+    /**
+     * Returns the Geosupport response data for this result.
+     *
+     * @return the response fields keyed by name
+     */
     public Map<String, Object> getResponse() {
         return response;
     }
 
+    /**
+     * Sets the Geosupport response data for this result.
+     *
+     * @param response the response fields keyed by name
+     */
     public void setResponse(Map<String, Object> response) {
         this.response = response;
     }
 
+    /**
+     * Returns the search depth level at which this result was produced.
+     *
+     * @return the search level
+     */
     public String getLevel() {
         return level;
     }
 
+    /**
+     * Sets the search depth level at which this result was produced.
+     *
+     * @param level the search level
+     */
     public void setLevel(String level) {
         this.level = level;
     }

@@ -35,14 +35,35 @@ import gov.nyc.doitt.gis.geoclient.search.request.PlaceRequest;
 import gov.nyc.doitt.gis.geoclient.search.request.Request;
 import gov.nyc.doitt.gis.geoclient.search.spi.ResponseStatusReader;
 
+/**
+ * Builds subsearch tasks that retry earlier requests using street names that
+ * Geosupport reported as similar to the one that was not found.
+ *
+ * @author mlipper
+ */
 public class SimilarNamesTaskBuilder extends TaskBuilderSupport {
+    /** Logger for this builder and its subclasses. */
     protected static final Logger LOGGER = LoggerFactory.getLogger(SimilarNamesTaskBuilder.class);
 
+    /**
+     * Creates a builder.
+     *
+     * @param countyResolver resolves the county (borough) for location tokens
+     * @param geosupport the invoker used to call Geosupport
+     * @param statusReader reads the status from Geosupport results
+     */
     public SimilarNamesTaskBuilder(CountyResolver countyResolver, GeosupportInvoker geosupport,
             ResponseStatusReader statusReader) {
         super(countyResolver, geosupport, statusReader);
     }
 
+    /**
+     * Builds similar-name tasks for every previous search eligible for a
+     * subsearch.
+     *
+     * @param searchResult the result from which to spawn subsearches
+     * @return the subsearch tasks, possibly empty
+     */
     public List<SearchTask> getSearchTasks(SearchResult searchResult) {
         List<SearchTask> searchTasks = new ArrayList<>();
         List<Search> previousSearches = searchResult.inputForSubSearches();
@@ -52,6 +73,14 @@ public class SimilarNamesTaskBuilder extends TaskBuilderSupport {
         return searchTasks;
     }
 
+    /**
+     * Builds a task for each similar name of the given search that the policy
+     * accepts, according to the type of its request.
+     *
+     * @param searchPolicy the policy deciding whether a name is similar enough
+     * @param search the previous search whose similar names are used
+     * @return the subsearch tasks, possibly empty
+     */
     protected List<SearchTask> buildSearchTasks(SearchPolicy searchPolicy, Search search) {
         List<SearchTask> searchTasks = new ArrayList<>();
         for (String similarName : search.getSimilarNames()) {
@@ -78,6 +107,14 @@ public class SimilarNamesTaskBuilder extends TaskBuilderSupport {
         return searchTasks;
     }
 
+    /**
+     * Builds an address task that substitutes the similar name for the street.
+     *
+     * @param searchPolicy the policy deciding whether the name is similar enough
+     * @param request the original address request
+     * @param similarName the candidate street name
+     * @return the task, or {@code null} if the policy rejects the name
+     */
     protected SearchTask buildSearchTask(SearchPolicy searchPolicy, AddressRequest request, String similarName) {
         if (searchPolicy.isSimilarName(request.getStreet(), similarName)) {
             AddressRequest newRequest = new AddressRequest(request);
@@ -89,6 +126,16 @@ public class SimilarNamesTaskBuilder extends TaskBuilderSupport {
         return null;
     }
 
+    /**
+     * Builds a blockface task that substitutes the similar name for whichever
+     * street the Geosupport message applies to.
+     *
+     * @param searchPolicy the policy deciding whether the name is similar enough
+     * @param search the previous search whose response message is checked
+     * @param request the original blockface request
+     * @param similarName the candidate street name
+     * @return the task, or {@code null} if no street qualifies
+     */
     protected SearchTask buildSearchTask(SearchPolicy searchPolicy, Search search, BlockfaceRequest request,
             String similarName) {
         String onStreet = request.getOnStreet();
@@ -113,6 +160,16 @@ public class SimilarNamesTaskBuilder extends TaskBuilderSupport {
         return null;
     }
 
+    /**
+     * Builds an intersection task that substitutes the similar name for
+     * whichever cross street the Geosupport message applies to.
+     *
+     * @param searchPolicy the policy deciding whether the name is similar enough
+     * @param search the previous search whose response message is checked
+     * @param request the original intersection request
+     * @param similarName the candidate street name
+     * @return the task, or {@code null} if no cross street qualifies
+     */
     protected SearchTask buildSearchTask(SearchPolicy searchPolicy, Search search, IntersectionRequest request,
             String similarName) {
         IntersectionRequest newRequest = new IntersectionRequest(request);
@@ -132,6 +189,14 @@ public class SimilarNamesTaskBuilder extends TaskBuilderSupport {
         return null;
     }
 
+    /**
+     * Builds a place task that substitutes the similar name for the street.
+     *
+     * @param searchPolicy the policy deciding whether the name is similar enough
+     * @param request the original place request
+     * @param similarName the candidate street name
+     * @return the task, or {@code null} if the policy rejects the name
+     */
     protected SearchTask buildSearchTask(SearchPolicy searchPolicy, PlaceRequest request, String similarName) {
         if (searchPolicy.isSimilarName(request.getStreet(), similarName)) {
             PlaceRequest newRequest = new PlaceRequest(request);

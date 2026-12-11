@@ -25,16 +25,33 @@ import gov.nyc.doitt.gis.geoclient.parser.token.Chunk;
 import gov.nyc.doitt.gis.geoclient.parser.token.Token;
 import gov.nyc.doitt.gis.geoclient.parser.token.TokenType;
 
+/**
+ * The chunks and tokens recognized in an {@link Input}.
+ *
+ * @author mlipper
+ */
 public class LocationTokens {
     private final Input input;
     private final List<Chunk> chunks;
 
+    /**
+     * Creates location tokens.
+     *
+     * @param input  the parsed input
+     * @param chunks the chunks resulting from parsing the input
+     */
     public LocationTokens(Input input, List<Chunk> chunks) {
         super();
         this.input = input;
         this.chunks = chunks;
     }
 
+    /**
+     * Returns the tokens whose type is one of the given types.
+     *
+     * @param tokenTypes the token types to match
+     * @return the matching tokens in order of occurrence, or an empty list if none match
+     */
     public List<Token> tokensOfType(TokenType... tokenTypes) {
         List<Token> tokensOfType = new ArrayList<>();
         for (Token token : getTokens()) {
@@ -47,6 +64,12 @@ public class LocationTokens {
         return tokensOfType;
     }
 
+    /**
+     * Returns the first token of the given type, or {@code null} if there is none.
+     *
+     * @param tokenType the token type to match
+     * @return the first matching token, or {@code null} if there is none
+     */
     public Token firstTokenOfType(TokenType tokenType) {
         List<Token> tokens = tokensOfType(tokenType);
         if (tokens.isEmpty()) {
@@ -55,14 +78,29 @@ public class LocationTokens {
         return tokens.get(0);
     }
 
+    /**
+     * Returns the parsed input.
+     *
+     * @return the parsed input
+     */
     public Input getInput() {
         return input;
     }
 
+    /**
+     * Returns the chunks resulting from parsing the input.
+     *
+     * @return the chunks created while parsing the input
+     */
     public List<Chunk> getChunks() {
         return chunks;
     }
 
+    /**
+     * Returns the tokens of all chunks.
+     *
+     * @return the tokens of every chunk, in chunk order
+     */
     public List<Token> getTokens() {
         List<Token> tokens = new ArrayList<>();
         for (Chunk chunk : chunks) {
@@ -71,6 +109,11 @@ public class LocationTokens {
         return tokens;
     }
 
+    /**
+     * Returns a debugging summary of each chunk's type and token values, most recent chunk first.
+     *
+     * @return the summary text
+     */
     public String parseSummary() {
         Deque<String> stack = new ArrayDeque<>();
         for (Chunk chunk : chunks) {

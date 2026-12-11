@@ -17,32 +17,24 @@ package gov.nyc.doitt.gis.geoclient.test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 
 import java.io.File;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.slf4j.event.Level;
 
-// TODO Capture stdout or mock
 class IntegrationTestSupportTest {
 
     private static class IntegrationTest implements IntegrationTestSupport {
-
-        final Logger logger = LoggerFactory.getLogger(IntegrationTest.class);
-
-        void debugLogEnvironment() {
-            logEnvironment(Level.DEBUG, logger);
-        }
-
-        void debugLogSystemProperties() {
-            logSystemProperties(Level.DEBUG, logger);
-        }
 
         List<File> getJavaLibraryPathFiles() {
             String javaLibraryPath = getJavaLibraryPath();
@@ -82,12 +74,17 @@ class IntegrationTestSupportTest {
 
     @Test
     void testLogEnvironment() {
-        itestInstance.debugLogEnvironment();
+        Logger mockLogger = mock(Logger.class);
+        itestInstance.logEnvironment(Level.DEBUG, mockLogger);
+        Map.Entry<String, String> entry = new TreeMap<>(System.getenv()).firstEntry();
+        verify(mockLogger).debug("{}={}", new Object[] { entry.getKey(), entry.getValue() });
     }
 
     @Test
     void testLogSystemProperties() {
-        itestInstance.debugLogSystemProperties();
+        Logger mockLogger = mock(Logger.class);
+        itestInstance.logSystemProperties(Level.DEBUG, mockLogger);
+        verify(mockLogger).debug("{}={}", new Object[] { "java.home", System.getProperty("java.home") });
     }
 
 }

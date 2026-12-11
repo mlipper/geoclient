@@ -38,7 +38,20 @@ import gov.nyc.doitt.gis.geoclient.search.request.Request;
 import gov.nyc.doitt.gis.geoclient.search.request.RequestUtils;
 import gov.nyc.doitt.gis.geoclient.search.spi.ResponseStatusReader;
 
+/**
+ * Builds the initial search tasks by selecting the request and task types that
+ * match the type of the first recognized chunk of the parsed input.
+ *
+ * @author mlipper
+ */
 public class DefaultInitialSearchTaskBuilder extends TaskBuilderSupport implements InitialSearchTaskBuilder {
+    /**
+     * Creates a builder.
+     *
+     * @param countyResolver resolves the county (borough) for location tokens
+     * @param geosupport the invoker used to call Geosupport
+     * @param statusReader reads the status from Geosupport results
+     */
     public DefaultInitialSearchTaskBuilder(CountyResolver countyResolver, GeosupportInvoker geosupport,
             ResponseStatusReader statusReader) {
         super(countyResolver, geosupport, statusReader);
@@ -68,6 +81,18 @@ public class DefaultInitialSearchTaskBuilder extends TaskBuilderSupport implemen
         return searches;
     }
 
+    /**
+     * Creates the initial tasks for the given request and task types, one per
+     * resolved county unless the request is a BIN request, which needs none.
+     *
+     * @param <R> the request type
+     * @param <T> the task type
+     * @param requestType the type of request to create
+     * @param taskType the type of task to create for each request
+     * @param locationTokens the parsed search input
+     * @return the initial search tasks
+     * @throws RuntimeException if the task cannot be instantiated reflectively
+     */
     protected <R extends Request, T extends SearchTask> List<SearchTask> initialSearchTasks(Class<R> requestType,
             Class<T> taskType, LocationTokens locationTokens) {
         List<SearchTask> tasks = new ArrayList<>();

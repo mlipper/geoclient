@@ -15,21 +15,48 @@
  */
 package gov.nyc.doitt.gis.geoclient.search.response;
 
+/**
+ * Name and description of a search policy applied to a search, as reported in
+ * a {@link SearchResponse}.
+ *
+ * @author mlipper
+ */
 public class PolicySummary {
     private String name;
     private String description;
+
+    /**
+     * Returns the name of the policy.
+     *
+     * @return the policy name
+     */
     public String getName() {
         return name;
     }
 
+    /**
+     * Sets the name of the policy.
+     *
+     * @param name the policy name
+     */
     public void setName(String name) {
         this.name = name;
     }
 
+    /**
+     * Returns a human-readable description of the policy and its settings.
+     *
+     * @return the policy description
+     */
     public String getDescription() {
         return description;
     }
 
+    /**
+     * Sets the human-readable description of the policy.
+     *
+     * @param description the policy description
+     */
     public void setDescription(String description) {
         this.description = description;
     }

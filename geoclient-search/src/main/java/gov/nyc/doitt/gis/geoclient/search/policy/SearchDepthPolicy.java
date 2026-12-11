@@ -20,6 +20,18 @@ import java.util.List;
 import gov.nyc.doitt.gis.geoclient.search.Search;
 import gov.nyc.doitt.gis.geoclient.search.SearchResult;
 
+/**
+ * Policy that decides which rejected searches may spawn sub-searches.
+ *
+ * @author mlipper
+ */
 public interface SearchDepthPolicy extends Policy {
+    /**
+     * Returns the searches in the given result that should be used as input for
+     * the next level of sub-searches.
+     *
+     * @param searchResult the result containing the searches to examine
+     * @return the searches that can spawn sub-searches at the next level
+     */
     List<Search> inputForSubSearches(SearchResult searchResult);
 }

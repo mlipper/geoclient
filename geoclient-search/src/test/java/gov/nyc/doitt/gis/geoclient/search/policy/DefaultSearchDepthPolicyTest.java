@@ -104,4 +104,18 @@ public class DefaultSearchDepthPolicyTest {
         assertTrue(this.policy.inputForSubSearches(fix.searchResult).contains(rejectedLevelOneSearch));
     }
 
+    @Test
+    public void testGetDescription() {
+        assertThat(this.policy.getDescription()).isEqualTo("A rejected search can spawn 3 sub-search levels."
+                + " Rejected searches built using an assigned (guessed) value cannot spawn sub-searches.");
+    }
+
+    @Test
+    public void testGetDescription_singularLevelAndAssignedValuesAllowed() {
+        this.policy.setMaximumDepth(1);
+        this.policy.setAssignedValueRequestsCanSpawnSubsearch(true);
+        assertThat(this.policy.getDescription()).isEqualTo("A rejected search can spawn 1 sub-search level."
+                + " Rejected searches built using an assigned (guessed) value can spawn sub-searches.");
+    }
+
 }

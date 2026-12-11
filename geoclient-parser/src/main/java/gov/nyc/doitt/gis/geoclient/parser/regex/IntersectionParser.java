@@ -23,6 +23,11 @@ import gov.nyc.doitt.gis.geoclient.parser.token.Chunk;
 import gov.nyc.doitt.gis.geoclient.parser.token.ChunkType;
 import gov.nyc.doitt.gis.geoclient.parser.token.TokenType;
 
+/**
+ * Recognizes two streets joined by "and", "&amp;" or "&amp;&amp;".
+ *
+ * @author mlipper
+ */
 public class IntersectionParser extends AbstractRegexParser {
     private static final Pattern INTERSECTION = Pattern.compile("^\\s*(.+)\\s+(AND|\\&|\\&\\&)\\s+(.+)\\s*$",
         Pattern.CASE_INSENSITIVE);

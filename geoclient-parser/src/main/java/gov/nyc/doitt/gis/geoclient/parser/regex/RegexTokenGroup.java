@@ -19,11 +19,23 @@ import java.util.regex.Pattern;
 
 import gov.nyc.doitt.gis.geoclient.parser.token.TokenType;
 
+/**
+ * Associates a capture group of a {@link Pattern} with the {@link TokenType} it produces.
+ *
+ * @author mlipper
+ */
 public class RegexTokenGroup {
     private final Pattern pattern;
     private final int group;
     private final TokenType tokenType;
 
+    /**
+     * Creates a token group.
+     *
+     * @param pattern   the pattern containing the capture group
+     * @param group     the capture group number
+     * @param tokenType the type of token the group produces
+     */
     public RegexTokenGroup(Pattern pattern, int group, TokenType tokenType) {
         super();
         this.pattern = pattern;
@@ -31,14 +43,29 @@ public class RegexTokenGroup {
         this.tokenType = tokenType;
     }
 
+    /**
+     * Returns the pattern containing the capture group.
+     *
+     * @return the pattern
+     */
     public Pattern getPattern() {
         return pattern;
     }
 
+    /**
+     * Returns the type of token the group produces.
+     *
+     * @return the token type
+     */
     public TokenType getTokenType() {
         return tokenType;
     }
 
+    /**
+     * Returns the capture group number.
+     *
+     * @return the group number
+     */
     public int getGroup() {
         return group;
     }

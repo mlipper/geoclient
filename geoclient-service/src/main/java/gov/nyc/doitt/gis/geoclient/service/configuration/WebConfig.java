@@ -43,13 +43,17 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
  * WebMvcConfigurer.
  *
  * See https://www.baeldung.com/spring-mvc-content-negotiation-json-xml
-*/
+ *
+ * @author mlipper
+ */
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 
     /**
      * Implements part of the legacy content negotiation/path matching
      * strategy that will eventually be deprecated since it is insecure.
+     *
+     * @param registry the registry to which the CORS mapping is added
      */
     @Override
     public void addCorsMappings(CorsRegistry registry) {
@@ -64,6 +68,8 @@ public class WebConfig implements WebMvcConfigurer {
     /**
      * Implements part of the legacy content negotiation/path matching
      * strategy that will eventually be deprecated since it is insecure.
+     *
+     * @param configurer the configurer used to set up content negotiation
      * @see org.springframework.web.servlet.config.annotation.WebMvcConfigurer#configureContentNegotiation(org.springframework.web.servlet.config.annotation.ContentNegotiationConfigurer)
      */
     @Override
@@ -89,11 +95,22 @@ public class WebConfig implements WebMvcConfigurer {
 
     // Beans //
 
+    /**
+     * Provides the repository used to record HTTP exchanges for the actuator.
+     *
+     * @return an in-memory exchange repository
+     */
     @Bean
     public HttpExchangeRepository httpExchangeRepository() {
         return new InMemoryHttpExchangeRepository();
     }
 
+    /**
+     * Provides the converter that turns single-field search results into
+     * responses.
+     *
+     * @return the search result converter
+     */
     @Bean
     public SearchResultConverter searchResultConverter() {
         return new SearchResultConverter();

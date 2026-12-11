@@ -23,6 +23,11 @@ import gov.nyc.doitt.gis.geoclient.parser.token.Chunk;
 import gov.nyc.doitt.gis.geoclient.parser.token.ChunkType;
 import gov.nyc.doitt.gis.geoclient.parser.token.TokenType;
 
+/**
+ * Recognizes a blockface: an optional "on" street between two cross streets.
+ *
+ * @author mlipper
+ */
 public class BlockfaceParser extends AbstractRegexParser {
     /**
      * Group 1: 'ON'

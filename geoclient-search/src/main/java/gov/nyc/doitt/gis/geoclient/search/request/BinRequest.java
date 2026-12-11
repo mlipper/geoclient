@@ -17,26 +17,52 @@ package gov.nyc.doitt.gis.geoclient.search.request;
 
 import gov.nyc.doitt.gis.geoclient.search.InputValue;
 
+/**
+ * Request for a building identification number (BIN).
+ *
+ * @author mlipper
+ */
 public class BinRequest extends Request {
     private InputValue binInputValue;
 
+    /** Creates a request with no BIN at the initial level. */
     public BinRequest() {
         super();
     }
 
+    /**
+     * Creates a request with the same level and BIN input value as the given request.
+     *
+     * @param anotherRequest the request to copy
+     */
     public BinRequest(BinRequest anotherRequest) {
         super(anotherRequest.getLevel());
         this.binInputValue = anotherRequest.getBinInputValue();
     }
 
+    /**
+     * Returns the BIN value, or null if there is none.
+     *
+     * @return the BIN value, or null if there is none
+     */
     public String getBin() {
         return stringValueOrNull(binInputValue);
     }
 
+    /**
+     * Returns the BIN input value.
+     *
+     * @return the BIN input value
+     */
     public InputValue getBinInputValue() {
         return binInputValue;
     }
 
+    /**
+     * Sets the BIN input value.
+     *
+     * @param binInputValue the BIN input value
+     */
     public void setBinInputValue(InputValue binInputValue) {
         this.binInputValue = binInputValue;
     }
@@ -51,7 +77,6 @@ public class BinRequest extends Request {
         return isAssigned(binInputValue);
     }
 
-    // TODO TESTME
     @Override
     public String summarize() {
         return String.format("bin [%s]", getBin());

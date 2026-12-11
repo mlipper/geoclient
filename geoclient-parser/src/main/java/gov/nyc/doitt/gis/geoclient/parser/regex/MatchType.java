@@ -15,6 +15,16 @@
  */
 package gov.nyc.doitt.gis.geoclient.parser.regex;
 
+/**
+ * Describes which part of the current chunk a regular expression match covers.
+ *
+ * @author mlipper
+ */
 public enum MatchType {
-    COMPLETE, END_OF_INPUT, START_OF_INPUT
+    /** The pattern matches the entire chunk. */
+    COMPLETE,
+    /** The pattern matches the end of the chunk, leaving preceding text to parse. */
+    END_OF_INPUT,
+    /** The pattern matches the start of the chunk. */
+    START_OF_INPUT
 }

@@ -17,27 +17,53 @@ package gov.nyc.doitt.gis.geoclient.search.request;
 
 import gov.nyc.doitt.gis.geoclient.search.InputValue;
 
+/**
+ * Request for a place such as a landmark or building name, scoped to a borough or zip code.
+ *
+ * @author mlipper
+ */
 public class PlaceRequest extends CountyRequest {
     private InputValue streetInputValue;
 
+    /** Creates a request with no place name at the initial level. */
     public PlaceRequest() {
         super();
     }
 
     // Copy constructor
+    /**
+     * Creates a request with the same level and input values as the given request.
+     *
+     * @param anotherRequest the request to copy
+     */
     public PlaceRequest(PlaceRequest anotherRequest) {
         super(anotherRequest.getLevel(), anotherRequest.getBoroughInputValue(), anotherRequest.getZipInputValue());
         this.streetInputValue = anotherRequest.getStreetInputValue();
     }
 
+    /**
+     * Returns the place name value, or null if there is none.
+     *
+     * @return the place name value, or null if there is none
+     */
     public String getStreet() {
         return stringValueOrNull(streetInputValue);
     }
 
+    /**
+     * Returns the street (place name) input value.
+     *
+     * @return the street (place name) input value
+     */
     public InputValue getStreetInputValue() {
         return streetInputValue;
     }
 
+    /**
+     * Sets the street (place name) input value.
+     *
+     * @param streetInputValue the street (place name) input value
+     */
     public void setStreetInputValue(InputValue streetInputValue) {
         this.streetInputValue = streetInputValue;
     }

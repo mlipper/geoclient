@@ -26,9 +26,22 @@ import gov.nyc.doitt.gis.geoclient.search.request.AddressRequest;
 import gov.nyc.doitt.gis.geoclient.search.request.Request;
 import gov.nyc.doitt.gis.geoclient.search.spi.ResponseStatusReader;
 
+/**
+ * Search task that geocodes an {@link AddressRequest} using Geosupport
+ * Function 1B.
+ *
+ * @author mlipper
+ */
 public class AddressSearchTask extends SearchTask {
     private static final Logger LOGGER = LoggerFactory.getLogger(AddressSearchTask.class);
 
+    /**
+     * Creates a task for the given address request.
+     *
+     * @param request the {@link AddressRequest} to submit to Geosupport
+     * @param geosupport the invoker used to call Geosupport
+     * @param statusReader reads the status from the Geosupport result
+     */
     public AddressSearchTask(Request request, GeosupportInvoker geosupport, ResponseStatusReader statusReader) {
         super(request, geosupport, statusReader);
     }

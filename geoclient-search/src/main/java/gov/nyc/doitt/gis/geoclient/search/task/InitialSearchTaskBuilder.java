@@ -20,6 +20,18 @@ import java.util.List;
 import gov.nyc.doitt.gis.geoclient.parser.LocationTokens;
 import gov.nyc.doitt.gis.geoclient.search.policy.SearchPolicy;
 
+/**
+ * Builds the tasks for the first level of a search from the parsed input.
+ *
+ * @author mlipper
+ */
 public interface InitialSearchTaskBuilder {
+    /**
+     * Builds the initial search tasks for the given parsed input.
+     *
+     * @param searchPolicy the policy governing the search
+     * @param locationTokens the parsed search input
+     * @return the initial search tasks, empty if the input type is not supported
+     */
     List<SearchTask> getSearchTasks(SearchPolicy searchPolicy, LocationTokens locationTokens);
 }

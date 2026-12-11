@@ -20,6 +20,12 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
 
+/**
+ * Spring Boot entry point for the Geoclient REST service. It can run as a
+ * standalone application or be deployed as a WAR to a servlet container.
+ *
+ * @author mlipper
+ */
 @SpringBootApplication
 public class GeoclientBootApplication extends SpringBootServletInitializer {
 
@@ -28,6 +34,11 @@ public class GeoclientBootApplication extends SpringBootServletInitializer {
         return application.sources(GeoclientBootApplication.class);
     }
 
+    /**
+     * Starts the Geoclient service.
+     *
+     * @param args command-line arguments passed to Spring Boot
+     */
     public static void main(String[] args) {
         SpringApplication.run(GeoclientBootApplication.class, args);
     }

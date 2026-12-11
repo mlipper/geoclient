@@ -17,7 +17,14 @@ package gov.nyc.doitt.gis.geoclient.search.policy;
 
 import org.apache.commons.text.similarity.LevenshteinDistance;
 
+/**
+ * Default similar names policy that compares street names using a Levenshtein
+ * distance threshold after stripping common street type and direction words.
+ *
+ * @author mlipper
+ */
 public class DefaultSimilarNamesPolicy extends AbstractPolicy implements SimilarNamesPolicy {
+    /** Default Levenshtein distance threshold for similar street names. */
     public static final int DEFAULT_SIMILAR_NAMES_DISTANCE = 8;
 
     /**
@@ -28,10 +35,20 @@ public class DefaultSimilarNamesPolicy extends AbstractPolicy implements Similar
 
     private LevenshteinDistance levenshteinDistance = new LevenshteinDistance(DEFAULT_SIMILAR_NAMES_DISTANCE);
 
+    /**
+     * Returns the Levenshtein distance threshold for similar street names.
+     *
+     * @return the Levenshtein distance threshold
+     */
     public int getSimilarNamesDistance() {
         return similarNamesDistance;
     }
 
+    /**
+     * Sets the Levenshtein distance threshold for similar street names.
+     *
+     * @param similarNamesDistance the Levenshtein distance threshold
+     */
     public void setSimilarNamesDistance(int similarNamesDistance) {
         synchronized (levenshteinDistance) {
             if (this.levenshteinDistance.getThreshold() != similarNamesDistance) {

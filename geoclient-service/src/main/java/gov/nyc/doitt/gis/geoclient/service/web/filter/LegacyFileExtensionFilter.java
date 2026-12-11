@@ -47,7 +47,10 @@ import jakarta.servlet.http.HttpServletRequest;
 public class LegacyFileExtensionFilter extends GenericFilterBean {
     private static final Logger logger = LoggerFactory.getLogger(LegacyFileExtensionFilter.class);
 
+    /** Legacy request URI file extension that selects the JSON format. */
     public static final String FILE_EXT_JSON = ".json";
+
+    /** Legacy request URI file extension that selects the XML format. */
     public static final String FILE_EXT_XML = ".xml";
 
     /**
@@ -80,6 +83,8 @@ public class LegacyFileExtensionFilter extends GenericFilterBean {
      * @param request the {@link jakarta.servlet.ServletRequest}
      * @param response the {@link jakarta.servlet.ServletResponse}
      * @param chain the {@link jakarta.servlet.FilterChain}
+     * @throws IOException if the downstream filter chain fails with an I/O error
+     * @throws ServletException if the downstream filter chain fails while processing the request
      * @since 2.0.4
      */
     @Override

@@ -38,6 +38,7 @@ import gov.nyc.doitt.gis.geoclient.search.spi.ResponseStatusReader;
  */
 public class ResponseStatusMapper extends AbstractParameterMapper<ResponseStatus> implements ResponseStatusReader {
 
+    /** Creates a mapper between {@link ResponseStatus} objects and Geosupport parameter maps. */
     public ResponseStatusMapper() {
         super();
     }
@@ -97,6 +98,17 @@ public class ResponseStatusMapper extends AbstractParameterMapper<ResponseStatus
         return map;
     }
 
+    /**
+     * Converts between a parameter map and a {@link ResponseStatus}, in whichever
+     * direction matches the type of the source. Returns null if the source is null.
+     *
+     * @param destination the optional object to populate; a new one is created if null
+     * @param source the {@link Map} or {@link ResponseStatus} to convert
+     * @param destinationClass the type of the destination object
+     * @param sourceClass the type of the source object
+     * @return the populated {@link ResponseStatus} or {@link Map}, or null if the source is null
+     * @throws IllegalArgumentException if the source is of an unsupported type
+     */
     @SuppressWarnings("unchecked")
     public Object convert(Object destination, Object source, Class<?> destinationClass, Class<?> sourceClass) {
         if (source == null) {

@@ -20,7 +20,24 @@ import gov.nyc.doitt.gis.geoclient.parser.token.Token;
 import gov.nyc.doitt.gis.geoclient.parser.token.TokenType;
 import gov.nyc.doitt.gis.geoclient.search.InputValue;
 
+/**
+ * Factory methods for building the initial (level zero) request of a given type
+ * from parsed location tokens.
+ *
+ * @author mlipper
+ */
 public class RequestUtils {
+    /**
+     * Builds the initial request of the given type from the location tokens and
+     * the borough or zip code input value.
+     *
+     * @param <T> the type of request to build
+     * @param type the class of the request to build
+     * @param locationTokens the parsed location tokens
+     * @param countyInputValue the borough or zip code input value
+     * @return the initial request of the given type
+     * @throws IllegalArgumentException if the request type is not supported
+     */
     public static <T extends Request> T initialRequest(Class<T> type, LocationTokens locationTokens,
             InputValue countyInputValue) {
         if (type.equals(AddressRequest.class)) {

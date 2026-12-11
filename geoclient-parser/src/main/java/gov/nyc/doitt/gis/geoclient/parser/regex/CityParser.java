@@ -25,11 +25,21 @@ import gov.nyc.doitt.gis.geoclient.parser.token.Chunk;
 import gov.nyc.doitt.gis.geoclient.parser.token.ChunkType;
 import gov.nyc.doitt.gis.geoclient.parser.token.TokenType;
 
+/**
+ * Recognizes a city name at the end of the text, optionally followed by NYC or a state.
+ *
+ * @author mlipper
+ */
 public class CityParser extends AbstractRegexParser {
     private final Pattern cityPattern;
     private final Pattern cityAndNycPattern;
     private final Pattern cityAndStatePattern;
 
+    /**
+     * Creates a parser for the given city names.
+     *
+     * @param cityNames the city names to recognize
+     */
     public CityParser(Set<String> cityNames) {
         super();
         this.cityPattern = buildEndsWithCityPattern(cityNames);
@@ -48,18 +58,36 @@ public class CityParser extends AbstractRegexParser {
         }
     }
 
+    /**
+     * Builds a pattern matching a city name followed by NYC at the end of the text.
+     *
+     * @param cityNames the city names to match
+     * @return the compiled case-insensitive pattern
+     */
     protected Pattern buildEndsWithCityAndNycPattern(Set<String> cityNames) {
         String literals = PatternUtils.literalMatchGroup(cityNames);
         return Pattern.compile(String.format("(?:.*)%s(?:\\s|,)+%s(?:\\s|,)*$", literals, ParserConfig.NY_CITY),
             Pattern.CASE_INSENSITIVE);
     }
 
+    /**
+     * Builds a pattern matching a city name followed by a state at the end of the text.
+     *
+     * @param cityNames the city names to match
+     * @return the compiled case-insensitive pattern
+     */
     protected Pattern buildEndsWithCityAndStatePattern(Set<String> cityNames) {
         String literals = PatternUtils.literalMatchGroup(cityNames);
         return Pattern.compile(String.format("(?:.*)%s(?:\\s|,)+%s(?:\\s|,)*$", literals, ParserConfig.STATES),
             Pattern.CASE_INSENSITIVE);
     }
 
+    /**
+     * Builds a pattern matching a city name at the end of the text.
+     *
+     * @param cityNames the city names to match
+     * @return the compiled case-insensitive pattern
+     */
     protected Pattern buildEndsWithCityPattern(Set<String> cityNames) {
         String literals = PatternUtils.literalMatchGroup(cityNames);
         return Pattern.compile(String.format("(?:.*)%s(?:\\s|,)*$", literals), Pattern.CASE_INSENSITIVE);

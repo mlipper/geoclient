@@ -21,10 +21,22 @@ import gov.nyc.doitt.gis.geoclient.parser.LocationTokens;
 import gov.nyc.doitt.gis.geoclient.search.SearchResult;
 import gov.nyc.doitt.gis.geoclient.search.policy.SearchPolicy;
 
+/**
+ * Creates the {@link SearchTask}s for the initial search and for any
+ * subsearches spawned from earlier results.
+ *
+ * @author mlipper
+ */
 public class SearchTaskFactory {
     private final InitialSearchTaskBuilder initialSearchTaskBuilder;
     private final SpawnedSearchTaskBuilder spawnedSearchTaskBuilder;
 
+    /**
+     * Creates a factory that delegates to the given builders.
+     *
+     * @param initialSearchTaskBuilder builds tasks for the initial search
+     * @param spawnedSearchTaskBuilder builds tasks for subsearches
+     */
     public SearchTaskFactory(InitialSearchTaskBuilder initialSearchTaskBuilder,
             SpawnedSearchTaskBuilder spawnedSearchTaskBuilder) {
         super();
@@ -32,10 +44,23 @@ public class SearchTaskFactory {
         this.spawnedSearchTaskBuilder = spawnedSearchTaskBuilder;
     }
 
+    /**
+     * Builds the tasks for the first level of a search.
+     *
+     * @param searchPolicy the policy governing the search
+     * @param locationTokens the parsed search input
+     * @return the initial search tasks
+     */
     public List<SearchTask> buildInitialSearchTasks(SearchPolicy searchPolicy, LocationTokens locationTokens) {
         return this.initialSearchTaskBuilder.getSearchTasks(searchPolicy, locationTokens);
     }
 
+    /**
+     * Builds the tasks for subsearches spawned from the given result.
+     *
+     * @param searchResult the result from which to spawn subsearches
+     * @return the subsearch tasks
+     */
     public List<SearchTask> buildSubsearchTasks(SearchResult searchResult) {
         return this.spawnedSearchTaskBuilder.getSearchTasks(searchResult);
     }

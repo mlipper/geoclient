@@ -43,6 +43,7 @@ public class LegacyFileExtensionRequestWrapper extends HttpServletRequestWrapper
 
     private static final Logger logger = LoggerFactory.getLogger(LegacyFileExtensionRequestWrapper.class);
 
+    /** Name of the query parameter used to request a response format. */
     public static final String QUERY_PARAM_FORMAT = "f";
 
     private final Map<String, String[]> newQueryParams;
@@ -77,6 +78,7 @@ public class LegacyFileExtensionRequestWrapper extends HttpServletRequestWrapper
     /**
      * Overriden to insure return of potentially altered request URI.
      *
+     * @return the request URI with any legacy file extension removed
      * @since 2.0.4
      */
     @Override
@@ -88,6 +90,7 @@ public class LegacyFileExtensionRequestWrapper extends HttpServletRequestWrapper
     /**
      * Overriden to insure return of potentially altered request URL.
      *
+     * @return the request URL with any legacy file extension removed
      * @since 2.0.4
      */
     @Override
@@ -122,6 +125,8 @@ public class LegacyFileExtensionRequestWrapper extends HttpServletRequestWrapper
     /**
      * Override parent to insure use of customized getParameterMap method.
      *
+     * @param name the name of the request parameter
+     * @return the first value of the parameter, or {@code null} if it has no values
      * @since 2.0.4
      */
     @Override
@@ -136,6 +141,7 @@ public class LegacyFileExtensionRequestWrapper extends HttpServletRequestWrapper
     /**
      * Overriden to include possible new query parameters like <code>f=xml</code>.
      *
+     * @return an unmodifiable map of the original and added request parameters
      * @since 2.0.4
      */
     @Override
@@ -159,6 +165,7 @@ public class LegacyFileExtensionRequestWrapper extends HttpServletRequestWrapper
     /**
      * Override parent to insure use of customized getParameterMap method.
      *
+     * @return an enumeration of the names of the original and added request parameters
      * @since 2.0.4
      */
     @Override
@@ -169,6 +176,8 @@ public class LegacyFileExtensionRequestWrapper extends HttpServletRequestWrapper
     /**
      * Override parent to insure use of customized getParameterMap method.
      *
+     * @param name the name of the request parameter
+     * @return the values of the parameter, or {@code null} if the parameter does not exist
      * @since 2.0.4
      */
     @Override

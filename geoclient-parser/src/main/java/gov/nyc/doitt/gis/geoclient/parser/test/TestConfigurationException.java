@@ -15,14 +15,30 @@
  */
 package gov.nyc.doitt.gis.geoclient.parser.test;
 
+/**
+ * Thrown when a parser test fixture is misconfigured.
+ *
+ * @author mlipper
+ */
 public class TestConfigurationException extends RuntimeException {
 
     private static final long serialVersionUID = 5574362457850309141L;
 
+    /**
+     * Creates an exception with the given detail message.
+     *
+     * @param message the detail message
+     */
     public TestConfigurationException(String message) {
         super(message);
     }
 
+    /**
+     * Creates an exception with the given detail message and cause.
+     *
+     * @param message the detail message
+     * @param cause   the underlying cause
+     */
     public TestConfigurationException(String message, Throwable cause) {
         super(message, cause);
     }

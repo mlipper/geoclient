@@ -23,6 +23,11 @@ import gov.nyc.doitt.gis.geoclient.parser.token.Chunk;
 import gov.nyc.doitt.gis.geoclient.parser.token.ChunkType;
 import gov.nyc.doitt.gis.geoclient.parser.token.TokenType;
 
+/**
+ * Recognizes an address consisting of a house number, optional suffix and street name.
+ *
+ * @author mlipper
+ */
 public class AddressParser extends AbstractRegexParser {
     // See UPG section V. for details on naming and parsing rules
     private static final String HN_BASIC = "(\\d+(?:-\\d+)?)";

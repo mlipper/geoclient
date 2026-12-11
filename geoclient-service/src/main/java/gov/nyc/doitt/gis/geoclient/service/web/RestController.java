@@ -36,33 +36,77 @@ import gov.nyc.doitt.gis.geoclient.api.version.Version;
 
 /**
  * Handles RESTful requests for Geosupport data.
+ *
+ * @author mlipper
  */
 @CrossOrigin
 @org.springframework.web.bind.annotation.RestController
 public class RestController {
 
+    /** Request URI of the address endpoint. */
     public static final String ADDRESS_URI = "/address";
+
+    /** Request URI of the address point endpoint. */
     public static final String ADDRESSPOINT_URI = "/addresspoint";
+
+    /** Request URI of the borough, block and lot (BBL) endpoint. */
     public static final String BBL_URI = "/bbl";
+
+    /** Request URI of the building identification number (BIN) endpoint. */
     public static final String BIN_URI = "/bin";
+
+    /** Request URI of the blockface endpoint. */
     public static final String BLOCKFACE_URI = "/blockface";
+
+    /** Request URI of the generic Geosupport function endpoint. */
     public static final String GEOSUPPORT_URI = "/geosupport";
+
+    /** Request URI of the intersection endpoint. */
     public static final String INTERSECTION_URI = "/intersection";
+
+    /** Request URI of the street name normalization endpoint. */
     public static final String NORMALIZE_URI = "/normalize";
+
+    /** Request URI of the place (point of interest) endpoint. */
     public static final String PLACE_URI = "/place";
+
+    /** Request URI of the street code endpoint. */
     public static final String STREETCODE_URI = "/streetcode";
+
+    /** Request URI of the 5-digit street code (B5SC) endpoint. */
     public static final String STREETCODE_B5SC_URI = "/streetcode/b5sc";
+
+    /** Request URI of the version endpoint. */
     public static final String VERSION_URI = "/version";
 
+    /** Name of the response element wrapping address results. */
     public static final String ADDRESS_OBJ = ServiceType.ADDRESS.elementName();
+
+    /** Name of the response element wrapping address point results. */
     public static final String ADDRESSPOINT_OBJ = ServiceType.ADDRESSPOINT.elementName();
+
+    /** Name of the response element wrapping BBL results. */
     public static final String BBL_OBJ = ServiceType.BBL.elementName();
+
+    /** Name of the response element wrapping BIN results. */
     public static final String BIN_OBJ = ServiceType.BIN.elementName();
+
+    /** Name of the response element wrapping blockface results. */
     public static final String BLOCKFACE_OBJ = ServiceType.BLOCKFACE.elementName();
+
+    /** Name of the response element wrapping intersection results. */
     public static final String INTERSECTION_OBJ = ServiceType.INTERSECTION.elementName();
+
+    /** Name of the response element wrapping name normalization results. */
     public static final String NORMALIZE_OBJ = ServiceType.NORMALIZE.elementName();
+
+    /** Name of the response element wrapping place results. */
     public static final String PLACE_OBJ = ServiceType.PLACE.elementName();
+
+    /** Name of the response element wrapping street code results. */
     public static final String STREETCODE_OBJ = ServiceType.STREETCODE.elementName();
+
+    /** Name of the response element wrapping 5-digit street code results. */
     public static final String STREETCODE_B5SC_OBJ = ServiceType.STREETCODE_B5SC.elementName();
 
     private static final Logger logger = LoggerFactory.getLogger(RestController.class);
@@ -70,6 +114,18 @@ public class RestController {
     @Autowired
     private GeosupportService geosupportService;
 
+    /**
+     * Geocodes an address using Geosupport function 1B.
+     *
+     * @param houseNumber the house number, optional
+     * @param street the street name
+     * @param borough the borough, required if zip is not provided
+     * @param zip the zip code, required if borough is not provided
+     * @param f the requested response format, optional
+     * @return the geocoding response
+     * @throws MissingBoroughAndZipRequestParameters if neither borough nor zip is provided
+     * @throws Exception if the Geosupport call fails
+     */
     @RequestMapping(value = ADDRESS_URI, method = RequestMethod.GET, produces = { MediaType.APPLICATION_JSON_VALUE,
             MediaType.APPLICATION_XML_VALUE })
     public @ResponseBody GeosupportResponse address(@RequestParam(required = false) String houseNumber,
@@ -90,6 +146,17 @@ public class RestController {
         return new GeosupportResponse(addressMap);
     }
 
+    /**
+     * Retrieves the address point for an address using Geosupport function AP.
+     *
+     * @param houseNumber the house number, optional
+     * @param street the street name
+     * @param borough the borough, required if zip is not provided
+     * @param zip the zip code, required if borough is not provided
+     * @return the address point response
+     * @throws MissingBoroughAndZipRequestParameters if neither borough nor zip is provided
+     * @throws Exception if the Geosupport call fails
+     */
     @RequestMapping(value = ADDRESSPOINT_URI, method = RequestMethod.GET, produces = { MediaType.APPLICATION_JSON_VALUE,
             MediaType.APPLICATION_XML_VALUE })
     public @ResponseBody GeosupportResponse addresspoint(@RequestParam(required = false) String houseNumber,
@@ -105,6 +172,16 @@ public class RestController {
         return new GeosupportResponse(addressPointMap);
     }
 
+    /**
+     * Geocodes a place name using Geosupport function 1B.
+     *
+     * @param name the place name
+     * @param borough the borough, required if zip is not provided
+     * @param zip the zip code, required if borough is not provided
+     * @return the geocoding response
+     * @throws MissingBoroughAndZipRequestParameters if neither borough nor zip is provided
+     * @throws Exception if the Geosupport call fails
+     */
     @RequestMapping(value = PLACE_URI, method = RequestMethod.GET, produces = { MediaType.APPLICATION_JSON_VALUE,
             MediaType.APPLICATION_XML_VALUE })
     public @ResponseBody GeosupportResponse place(@RequestParam String name,
@@ -119,6 +196,16 @@ public class RestController {
         return new GeosupportResponse(placeMap);
     }
 
+    /**
+     * Geocodes the intersection of two streets using Geosupport function 2.
+     *
+     * @param crossStreetOne the first cross street
+     * @param crossStreetTwo the second cross street
+     * @param borough the borough of the first cross street
+     * @param boroughCrossStreetTwo the borough of the second cross street, optional
+     * @param compassDirection the compass direction used to select among multiple intersections, optional
+     * @return the intersection response
+     */
     @RequestMapping(value = INTERSECTION_URI, method = RequestMethod.GET, produces = { MediaType.APPLICATION_JSON_VALUE,
             MediaType.APPLICATION_XML_VALUE })
     public @ResponseBody GeosupportResponse intersection(@RequestParam String crossStreetOne,
@@ -134,6 +221,18 @@ public class RestController {
         return new GeosupportResponse(intersectionMap);
     }
 
+    /**
+     * Geocodes a blockface using Geosupport function 3.
+     *
+     * @param onStreet the street containing the blockface
+     * @param crossStreetOne the first cross street bounding the blockface
+     * @param crossStreetTwo the second cross street bounding the blockface
+     * @param borough the borough of the on street
+     * @param boroughCrossStreetOne the borough of the first cross street, optional
+     * @param boroughCrossStreetTwo the borough of the second cross street, optional
+     * @param compassDirection the compass direction used to select the side of the street, optional
+     * @return the blockface response
+     */
     @RequestMapping(value = BLOCKFACE_URI, method = RequestMethod.GET, produces = { MediaType.APPLICATION_JSON_VALUE,
             MediaType.APPLICATION_XML_VALUE })
     public @ResponseBody GeosupportResponse blockface(@RequestParam String onStreet,
@@ -151,6 +250,14 @@ public class RestController {
         return new GeosupportResponse(blockfaceMap);
     }
 
+    /**
+     * Geocodes a tax lot by borough, block and lot using Geosupport function BL.
+     *
+     * @param borough the borough
+     * @param block the tax block
+     * @param lot the tax lot
+     * @return the BBL response
+     */
     @RequestMapping(value = BBL_URI, method = RequestMethod.GET, produces = { MediaType.APPLICATION_JSON_VALUE,
             MediaType.APPLICATION_XML_VALUE })
     public @ResponseBody GeosupportResponse bbl(@RequestParam String borough, @RequestParam String block,
@@ -161,6 +268,12 @@ public class RestController {
         return new GeosupportResponse(bblMap);
     }
 
+    /**
+     * Geocodes a building by its identification number using Geosupport function BN.
+     *
+     * @param bin the building identification number
+     * @return the BIN response
+     */
     @RequestMapping(value = BIN_URI, method = RequestMethod.GET, produces = { MediaType.APPLICATION_JSON_VALUE,
             MediaType.APPLICATION_XML_VALUE })
     public @ResponseBody GeosupportResponse bin(@RequestParam String bin) {
@@ -170,6 +283,14 @@ public class RestController {
         return new GeosupportResponse(binMap);
     }
 
+    /**
+     * Normalizes a street name using Geosupport function N.
+     *
+     * @param name the street name to normalize
+     * @param length the maximum length of the normalized name
+     * @param format the normalization format, {@code S} for sort format or {@code C} for compact format
+     * @return the normalization response
+     */
     @RequestMapping(value = NORMALIZE_URI, method = RequestMethod.GET, produces = { MediaType.APPLICATION_JSON_VALUE,
             MediaType.APPLICATION_XML_VALUE })
     public @ResponseBody GeosupportResponse normalize(@RequestParam String name,
@@ -181,6 +302,16 @@ public class RestController {
         return new GeosupportResponse(resultMap);
     }
 
+    /**
+     * Retrieves street names for up to three street codes.
+     *
+     * @param streetCode the first street code
+     * @param streetCodeTwo the second street code, optional
+     * @param streetCodeThree the third street code, optional
+     * @param length the maximum length of the returned names
+     * @param format the name format, {@code S} for sort format or {@code C} for compact format
+     * @return the street name response
+     */
     @RequestMapping(value = STREETCODE_URI, method = RequestMethod.GET, produces = { MediaType.APPLICATION_JSON_VALUE,
             MediaType.APPLICATION_XML_VALUE })
     public @ResponseBody GeosupportResponse streetcode(@RequestParam String streetCode,
@@ -196,6 +327,17 @@ public class RestController {
         return new GeosupportResponse(resultMap);
     }
 
+    /**
+     * Retrieves street names for up to three 5-digit street codes using
+     * Geosupport function D.
+     *
+     * @param streetCode the first 5-digit street code
+     * @param streetCodeTwo the second 5-digit street code, optional
+     * @param streetCodeThree the third 5-digit street code, optional
+     * @param length the maximum length of the returned names
+     * @param format the name format, {@code S} for sort format or {@code C} for compact format
+     * @return the street name response
+     */
     @RequestMapping(value = STREETCODE_B5SC_URI, method = RequestMethod.GET, produces = {
             MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE })
     public @ResponseBody GeosupportResponse streetcodeB5sc(@RequestParam String streetCode,
@@ -211,6 +353,12 @@ public class RestController {
         return new GeosupportResponse(resultMap);
     }
 
+    /**
+     * Calls a Geosupport function using the request parameters as its input.
+     *
+     * @param params the request parameters, including the function to call
+     * @return the Geosupport response
+     */
     @RequestMapping(value = GEOSUPPORT_URI, method = RequestMethod.GET, produces = { MediaType.APPLICATION_JSON_VALUE,
             MediaType.APPLICATION_XML_VALUE })
     public @ResponseBody GeosupportResponse geosupport(@RequestParam Map<String, Object> params) {
@@ -218,18 +366,35 @@ public class RestController {
         return new GeosupportResponse(this.geosupportService.callGeosupport(params));
     }
 
+    /**
+     * Returns version information; the action path variable is ignored.
+     *
+     * @param action the requested meta action, unused
+     * @return the version information
+     */
     @RequestMapping(value = "/meta/{action}", method = RequestMethod.GET, produces = { MediaType.APPLICATION_JSON_VALUE,
             MediaType.APPLICATION_XML_VALUE })
     public @ResponseBody Version meta(@PathVariable String action) {
         return this.geosupportService.version();
     }
 
+    /**
+     * Returns Geoclient and Geosupport version information.
+     *
+     * @param f the requested response format, optional
+     * @return the version information
+     */
     @RequestMapping(value = VERSION_URI, method = RequestMethod.GET, produces = { MediaType.APPLICATION_JSON_VALUE,
             MediaType.APPLICATION_XML_VALUE })
     public @ResponseBody Version version(@RequestParam(required = false) String f) {
         return this.geosupportService.version();
     }
 
+    /**
+     * Sets the service used to call Geosupport.
+     *
+     * @param geosupportService the Geosupport service
+     */
     public void setGeosupportService(GeosupportService geosupportService) {
         this.geosupportService = geosupportService;
     }

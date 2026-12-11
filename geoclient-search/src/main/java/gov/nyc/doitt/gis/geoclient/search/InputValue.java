@@ -53,9 +53,11 @@ public class InputValue {
      * instance will be considered resolved.
      *
      * @param tokenType
-     *            TokenType
+     *            the type of token the value represents
      * @param assignedValue
-     *            value
+     *            the value assigned by the search
+     * @throws IllegalArgumentException
+     *             if either argument is null
      */
     public InputValue(TokenType tokenType, String assignedValue) {
         super();
@@ -73,6 +75,8 @@ public class InputValue {
      *
      * @param token
      *            unmodified Token from the parser
+     * @throws IllegalArgumentException
+     *             if the token is null
      */
     public InputValue(Token token) {
         Assert.notNull(token, "token argument cannot be null.");
@@ -90,7 +94,9 @@ public class InputValue {
      * @param token
      *            unmodified parser Token
      * @param mappedValue
-     *            value mapped to this Token
+     *            value mapped to this Token, or null if no mapping exists
+     * @throws IllegalArgumentException
+     *             if the token is null
      */
     public InputValue(Token token, String mappedValue) {
         Assert.notNull(token, "token argument cannot be null.");
@@ -100,6 +106,11 @@ public class InputValue {
         this.valueSource = ValueSource.MAPPED;
     }
 
+    /**
+     * Indicates whether this value is usable as a search argument.
+     *
+     * @return {@code true} unless the value is mapped and has no mapped value
+     */
     public boolean isResolved() {
         if (!this.isMapped()) {
             return true;
@@ -107,34 +118,75 @@ public class InputValue {
         return this.mappedValue != null;
     }
 
+    /**
+     * Indicates whether this value is classified as {@link ValueSource#PARSED}.
+     *
+     * @return {@code true} if the value came verbatim from the parser
+     */
     public boolean isParsed() {
         return ValueSource.PARSED.equals(this.valueSource);
     }
 
+    /**
+     * Indicates whether this value is classified as {@link ValueSource#MAPPED}.
+     *
+     * @return {@code true} if the value came from the parser and was mapped
+     */
     public boolean isMapped() {
         return ValueSource.MAPPED.equals(this.valueSource);
     }
 
+    /**
+     * Indicates whether this value is classified as {@link ValueSource#ASSIGNED}.
+     *
+     * @return {@code true} if the value was assigned by the search
+     */
     public boolean isAssigned() {
         return ValueSource.ASSIGNED.equals(this.valueSource);
     }
 
+    /**
+     * Returns the value to use as a search argument.
+     *
+     * @return the mapped value if present, otherwise the original value
+     */
     public String getValue() {
         return mappedValue != null ? mappedValue : originalValue;
     }
 
+    /**
+     * Returns the value as it was before any mapping.
+     *
+     * @return the original value
+     */
     public String getOriginalValue() {
         return originalValue;
     }
 
+    /**
+     * Returns the type of the token this value represents.
+     *
+     * @return the token type
+     */
     public TokenType getTokenType() {
         return tokenType;
     }
 
+    /**
+     * Returns how this value was obtained.
+     *
+     * @return the value source
+     */
     public ValueSource getValueSource() {
         return valueSource;
     }
 
+    /**
+     * Describes the token type and original value, and the mapped value when
+     * there is one.
+     *
+     * @return a human-readable description
+     */
     public String description() {
         if (!isMapped()) {
             return String.format("Token type %s with value '%s'", this.tokenType, this.originalValue);

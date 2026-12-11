@@ -15,6 +15,16 @@
  */
 package gov.nyc.doitt.gis.geoclient.search;
 
+/**
+ * Describes where an {@link InputValue} came from.
+ *
+ * @author mlipper
+ */
 public enum ValueSource {
-    ASSIGNED, MAPPED, PARSED
+    /** Value supplied by the search because it was missing from the parsed input. */
+    ASSIGNED,
+    /** Value produced by the parser and then mapped to another value. */
+    MAPPED,
+    /** Value produced by the parser and used verbatim. */
+    PARSED
 }

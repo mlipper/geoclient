@@ -29,6 +29,7 @@ import gov.nyc.doitt.gis.geoclient.search.SearchResult;
  *
  */
 public class SearchPolicy {
+    /** The search level of the initial, unaltered search. */
     public static final int INITIAL_SEARCH_LEVEL = 0;
 
     /**
@@ -46,38 +47,87 @@ public class SearchPolicy {
      */
     private SimilarNamesPolicy similarNamesPolicy = new DefaultSimilarNamesPolicy();
 
+    /**
+     * Delegates to the exact match policy to find the exact match, if any.
+     *
+     * @param searchResult the result containing the searches to examine
+     * @return the exact match search, or null if there is none
+     */
     public Search findExactMatch(SearchResult searchResult) {
         return this.exactMatchPolicy.findExactMatch(searchResult);
     }
 
+    /**
+     * Returns the exact match policy handler.
+     *
+     * @return the exact match policy
+     */
     public ExactMatchPolicy getExactMatchPolicy() {
         return exactMatchPolicy;
     }
 
+    /**
+     * Returns the search depth policy handler.
+     *
+     * @return the search depth policy
+     */
     public SearchDepthPolicy getSearchDepthPolicy() {
         return searchDepthPolicy;
     }
 
+    /**
+     * Returns the similar names policy handler.
+     *
+     * @return the similar names policy
+     */
     public SimilarNamesPolicy getSimilarNamesPolicy() {
         return similarNamesPolicy;
     }
 
+    /**
+     * Delegates to the search depth policy to find the searches that can spawn sub-searches.
+     *
+     * @param searchResult the result containing the searches to examine
+     * @return the searches that can spawn sub-searches at the next level
+     */
     public List<Search> inputForSubSearches(SearchResult searchResult) {
         return this.searchDepthPolicy.inputForSubSearches(searchResult);
     }
 
+    /**
+     * Delegates to the similar names policy to compare two street names.
+     *
+     * @param original the street name that was originally searched for
+     * @param proposed the street name proposed by Geosupport
+     * @return true if the proposed name is similar to the original name
+     */
     public boolean isSimilarName(String original, String proposed) {
         return this.similarNamesPolicy.isSimilarName(original, proposed);
     }
 
+    /**
+     * Sets the exact match policy handler.
+     *
+     * @param exactMatchPolicy the exact match policy
+     */
     public void setExactMatchPolicy(ExactMatchPolicy exactMatchPolicy) {
         this.exactMatchPolicy = exactMatchPolicy;
     }
 
+    /**
+     * Sets the search depth policy handler.
+     *
+     * @param searchDepthPolicy the search depth policy
+     */
     public void setSearchDepthPolicy(SearchDepthPolicy searchDepthPolicy) {
         this.searchDepthPolicy = searchDepthPolicy;
     }
 
+    /**
+     * Sets the similar names policy handler.
+     *
+     * @param similarNamesPolicy the similar names policy
+     */
     public void setSimilarNamesPolicy(SimilarNamesPolicy similarNamesPolicy) {
         this.similarNamesPolicy = similarNamesPolicy;
     }

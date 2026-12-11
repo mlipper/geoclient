@@ -34,12 +34,23 @@ import org.slf4j.LoggerFactory;
  */
 public class RequiresRestServiceCustomCondtion {
 
+    /** Value of the status environment variable or system property indicating the service is running. */
     public static final String RUNNING_STATUS = "running";
+
+    /** Name of the environment variable holding the REST service status. */
     public static final String ENVIRONMENT_VARIABLE_NAME = "GEOCLIENT_SERVICE_STATUS";
+
+    /** Name of the system property holding the REST service status. */
     public static final String SYSTEM_PROPERTY_NAME = "geoclient.service.status";
 
     static Logger logger = LoggerFactory.getLogger(RequiresRestServiceCustomCondtion.class);
 
+    /**
+     * Determines whether the REST service is running, based on the status
+     * environment variable or system property.
+     *
+     * @return {@code true} if either is set to {@code running} (ignoring case)
+     */
     public static boolean restServiceRunning() {
         String envVar = System.getenv(ENVIRONMENT_VARIABLE_NAME);
         logger.debug("{}={}", ENVIRONMENT_VARIABLE_NAME, envVar);

@@ -15,8 +15,25 @@
  */
 package gov.nyc.doitt.gis.geoclient.search.policy;
 
+/**
+ * Common contract for search policies, which have a name and a human-readable
+ * description of their behavior.
+ *
+ * @author mlipper
+ */
 public interface Policy {
+
+    /**
+     * Returns the name of this policy.
+     *
+     * @return the policy name
+     */
     String getName();
 
+    /**
+     * Returns a human-readable description of how this policy behaves.
+     *
+     * @return the policy description
+     */
     String getDescription();
 }

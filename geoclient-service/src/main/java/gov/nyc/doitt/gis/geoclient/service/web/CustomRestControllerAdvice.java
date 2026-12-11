@@ -48,6 +48,14 @@ public class CustomRestControllerAdvice extends ResponseEntityExceptionHandler {
     static final String FORMAT_JSON = "json";
     static final String FORMAT_XML = "xml";
 
+    /**
+     * Converts an invalid street code error into a {@code 400 Bad Request}
+     * problem detail response.
+     *
+     * @param exception the exception being handled
+     * @param request the current request
+     * @return the problem detail response entity
+     */
     @ExceptionHandler(InvalidStreetCodeException.class)
     public ResponseEntity<Object> handleInvalidStreetCodeRequestParameter(InvalidStreetCodeException exception,
             WebRequest request) {
@@ -55,6 +63,14 @@ public class CustomRestControllerAdvice extends ResponseEntityExceptionHandler {
         return handleExceptionInternal(exception, problemDetail, new HttpHeaders(), HttpStatus.BAD_REQUEST, request);
     }
 
+    /**
+     * Converts a request missing both borough and zip parameters into a
+     * {@code 400 Bad Request} problem detail response.
+     *
+     * @param exception the exception being handled
+     * @param request the current request
+     * @return the problem detail response entity
+     */
     @ExceptionHandler(MissingBoroughAndZipRequestParameters.class)
     public ResponseEntity<Object> handleMissingBoroughAndZipRequestParameters(
             MissingBoroughAndZipRequestParameters exception, WebRequest request) {
@@ -62,6 +78,14 @@ public class CustomRestControllerAdvice extends ResponseEntityExceptionHandler {
         return handleExceptionInternal(exception, problemDetail, new HttpHeaders(), HttpStatus.BAD_REQUEST, request);
     }
 
+    /**
+     * Converts invalid single-field search parameters into a
+     * {@code 400 Bad Request} problem detail response.
+     *
+     * @param exception the exception being handled
+     * @param request the current request
+     * @return the problem detail response entity
+     */
     @ExceptionHandler(InvalidSearchParametersException.class)
     public ResponseEntity<Object> handleInvalidSearchParameters(InvalidSearchParametersException exception,
             WebRequest request) {

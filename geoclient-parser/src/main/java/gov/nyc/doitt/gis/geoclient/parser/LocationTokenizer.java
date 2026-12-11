@@ -15,6 +15,17 @@
  */
 package gov.nyc.doitt.gis.geoclient.parser;
 
+/**
+ * Splits a single-field input into {@link LocationTokens}.
+ *
+ * @author mlipper
+ */
 public interface LocationTokenizer {
+    /**
+     * Parses the input into chunks and tokens.
+     *
+     * @param input the input to parse
+     * @return the resulting location tokens
+     */
     LocationTokens parse(Input input);
 }

@@ -72,4 +72,19 @@ public class DefaultExactMatchPolicyTest {
         assertThat(policy.findExactMatch(fix.searchResult)).isEqualTo(searchOne);
     }
 
+    @Test
+    public void testGetDescription() {
+        policy.setExactMatchForSingleSuccess(false);
+        policy.setExactMatchMaxLevel(2);
+        assertThat(policy.getDescription()).isEqualTo(
+            "The first successful search at level 2 is considered an exact match");
+    }
+
+    @Test
+    public void testGetDescription_singleSuccess() {
+        policy.setExactMatchForSingleSuccess(true);
+        assertThat(policy.getDescription()).contains(
+            " If there is only one successful search, it is considered an exact match regardless of its level.");
+    }
+
 }

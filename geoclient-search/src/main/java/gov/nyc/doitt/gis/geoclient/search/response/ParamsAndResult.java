@@ -17,20 +17,42 @@ package gov.nyc.doitt.gis.geoclient.search.response;
 
 import gov.nyc.doitt.gis.geoclient.search.SearchResult;
 
+/**
+ * Pairs a {@link SearchParameters} request with the {@link SearchResult}
+ * produced for it.
+ *
+ * @author mlipper
+ */
 public class ParamsAndResult {
     private final SearchParameters searchParameters;
     private final SearchResult searchResult;
 
+    /**
+     * Creates a new pairing of search parameters and their result.
+     *
+     * @param searchParameters the parameters used for the search
+     * @param searchResult the result of the search
+     */
     public ParamsAndResult(SearchParameters searchParameters, SearchResult searchResult) {
         super();
         this.searchParameters = searchParameters;
         this.searchResult = searchResult;
     }
 
+    /**
+     * Returns the parameters used for the search.
+     *
+     * @return the search parameters
+     */
     public SearchParameters getSearchParameters() {
         return searchParameters;
     }
 
+    /**
+     * Returns the result of the search.
+     *
+     * @return the search result
+     */
     public SearchResult getSearchResult() {
         return searchResult;
     }

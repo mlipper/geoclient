@@ -19,12 +19,28 @@ import gov.nyc.doitt.gis.geoclient.api.invoker.GeosupportInvoker;
 import gov.nyc.doitt.gis.geoclient.search.CountyResolver;
 import gov.nyc.doitt.gis.geoclient.search.spi.ResponseStatusReader;
 
+/**
+ * Base class for search task builders, holding the collaborators needed to
+ * create {@link SearchTask}s.
+ *
+ * @author mlipper
+ */
 public class TaskBuilderSupport {
 
+    /** Resolves the county (borough) for location tokens. */
     protected final CountyResolver countyResolver;
+    /** The invoker handed to each task for calling Geosupport. */
     protected final GeosupportInvoker geosupport;
+    /** The reader handed to each task for reading Geosupport result status. */
     protected final ResponseStatusReader statusReader;
 
+    /**
+     * Creates a builder support instance.
+     *
+     * @param countyResolver resolves the county (borough) for location tokens
+     * @param geosupport the invoker used to call Geosupport
+     * @param statusReader reads the status from Geosupport results
+     */
     public TaskBuilderSupport(CountyResolver countyResolver, GeosupportInvoker geosupport,
             ResponseStatusReader statusReader) {
         super();

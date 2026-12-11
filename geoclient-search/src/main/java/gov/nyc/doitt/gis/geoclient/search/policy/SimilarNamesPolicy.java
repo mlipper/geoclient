@@ -15,6 +15,19 @@
  */
 package gov.nyc.doitt.gis.geoclient.search.policy;
 
+/**
+ * Policy that decides whether a street name suggested by Geosupport is similar
+ * enough to the input street name.
+ *
+ * @author mlipper
+ */
 public interface SimilarNamesPolicy extends Policy {
+    /**
+     * Returns true if the proposed street name is similar to the original one.
+     *
+     * @param original the street name that was originally searched for
+     * @param proposed the street name proposed by Geosupport
+     * @return true if the proposed name is similar to the original name
+     */
     boolean isSimilarName(String original, String proposed);
 }

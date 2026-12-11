@@ -17,9 +17,20 @@ package gov.nyc.doitt.gis.geoclient.parser;
 
 import java.util.List;
 
+/**
+ * {@link LocationTokenizer} that applies an ordered list of {@link Parser}s to
+ * a single-field input until one of them fully parses it.
+ *
+ * @author mlipper
+ */
 public class SingleFieldSearchParser implements LocationTokenizer {
     private List<Parser> parsers;
 
+    /**
+     * Creates a parser that tries the given parsers in order.
+     *
+     * @param parsers the parsers to apply, in order of precedence
+     */
     public SingleFieldSearchParser(List<Parser> parsers) {
         super();
         this.parsers = parsers;

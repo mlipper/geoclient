@@ -23,6 +23,12 @@ import gov.nyc.doitt.gis.geoclient.parser.token.Chunk;
 import gov.nyc.doitt.gis.geoclient.parser.token.ChunkType;
 import gov.nyc.doitt.gis.geoclient.parser.token.TokenType;
 
+/**
+ * Recognizes a five-digit ZIP code, optionally followed by a ZIP+4 extension, at the end of the
+ * text.
+ *
+ * @author mlipper
+ */
 public class ZipParser extends AbstractRegexParser {
 
     private static final Pattern ZIP = Pattern.compile("(?:.*)\\b(\\d{5})(-\\d{4})?\\s*$");

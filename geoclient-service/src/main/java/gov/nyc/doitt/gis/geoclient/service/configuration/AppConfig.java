@@ -71,6 +71,11 @@ public class AppConfig implements GeosupportServiceContext {
 
     // Spring bean methods
 
+    /**
+     * Provides the configuration for the single-field search parser.
+     *
+     * @return the parser configuration
+     */
     @Bean
     public ParserConfig parserConfig() {
         return new ParserConfig();
@@ -82,6 +87,12 @@ public class AppConfig implements GeosupportServiceContext {
         return new DoubleFieldSetConverter(latLongConversions());
     }
 
+    /**
+     * Defines the Geosupport functions and fields whose values are converted to
+     * latitude/longitude decimal degrees.
+     *
+     * @return the field sets to convert
+     */
     @Bean
     public List<FieldSet> latLongConversions() {
         List<FieldSet> conversions = new ArrayList<>();
@@ -99,46 +110,91 @@ public class AppConfig implements GeosupportServiceContext {
         return conversions;
     }
 
+    /**
+     * Provides the JNI-based client used to call Geosupport.
+     *
+     * @return the Geosupport client
+     */
     @Bean
     public Geoclient geoclient() {
         return new GeoclientJni();
     }
 
+    /**
+     * Provides the handler that executes single-field searches.
+     *
+     * @return the single-field search handler
+     */
     @Bean
     public SingleFieldSearchHandler singleFieldSearchHandler() {
         return new SingleFieldSearchHandler(searchId(), parserConfig().singleFieldSearchParser(), searchBuilder());
     }
 
+    /**
+     * Provides the factory that creates initial and spawned search tasks.
+     *
+     * @return the search task factory
+     */
     @Bean
     public SearchTaskFactory searchBuilder() {
         return new SearchTaskFactory(initialSearchTaskBuilder(), spawnedSearchTaskBuilder());
     }
 
+    /**
+     * Provides the builder for the first search task of a single-field search.
+     *
+     * @return the initial search task builder
+     */
     @Bean
     public InitialSearchTaskBuilder initialSearchTaskBuilder() {
         return new DefaultInitialSearchTaskBuilder(countyResolver(), geosupportInvoker(), responseStatusMapper());
     }
 
+    /**
+     * Provides the builder for search tasks spawned from an earlier search.
+     *
+     * @return the spawned search task builder
+     */
     @Bean
     public SpawnedSearchTaskBuilder spawnedSearchTaskBuilder() {
         return new DefaultSpawnedTaskBuilder(countyResolver(), geosupportInvoker(), responseStatusMapper());
     }
 
+    /**
+     * Provides the invoker that searches use to call Geosupport.
+     *
+     * @return the Geosupport invoker
+     */
     @Bean
     public GeosupportInvoker geosupportInvoker() {
         return geosupportService();
     }
 
+    /**
+     * Provides the resolver that maps borough and city names to boroughs.
+     *
+     * @return the county resolver
+     */
     @Bean
     public CountyResolver countyResolver() {
         return new CountyResolver(parserConfig().boroughNamesToBoroughMap(), parserConfig().cityNamesToBoroughMap());
     }
 
+    /**
+     * Provides the generator of identifiers for single-field searches.
+     *
+     * @return the search id generator, based on the local host name
+     */
     @Bean
     public SearchId searchId() {
         return new SearchId(hostname());
     }
 
+    /**
+     * Resolves the name of the local host.
+     *
+     * @return the host name, or {@code "UnknownHost"} if it cannot be resolved
+     */
     @Bean
     public String hostname() {
         try {
@@ -149,16 +205,32 @@ public class AppConfig implements GeosupportServiceContext {
         }
     }
 
+    /**
+     * Provides the Geosupport function configuration backed by the JNI client.
+     *
+     * @return the Geosupport configuration
+     */
     @Bean
     public GeosupportConfig geosupportConfiguration() {
         return new GeosupportConfig(geoclient());
     }
 
+    /**
+     * Provides the service used to call Geosupport functions.
+     *
+     * @return the Geosupport service
+     */
     @Bean
     public GeosupportService geosupportService() {
         return new GeosupportServiceImpl(this);
     }
 
+    /**
+     * Provides the mapper that translates Geosupport return codes into search
+     * response statuses.
+     *
+     * @return the response status mapper
+     */
     @Bean
     public ResponseStatusMapper responseStatusMapper() {
         return new ResponseStatusMapper();
@@ -170,6 +242,12 @@ public class AppConfig implements GeosupportServiceContext {
         return geosupportConfiguration().getFunction(id);
     }
 
+    /**
+     * Creates the mapper that reads the Geosupport version from function
+     * results.
+     *
+     * @return a new Geosupport version mapper
+     */
     public Mapper<GeosupportVersion> geosupportVersionMapper() {
         return new GeosupportVersionMapper();
     }

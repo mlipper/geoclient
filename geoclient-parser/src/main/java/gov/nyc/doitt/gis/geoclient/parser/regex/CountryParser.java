@@ -23,6 +23,11 @@ import gov.nyc.doitt.gis.geoclient.parser.token.Chunk;
 import gov.nyc.doitt.gis.geoclient.parser.token.ChunkType;
 import gov.nyc.doitt.gis.geoclient.parser.token.TokenType;
 
+/**
+ * Recognizes a country name or abbreviation (e.g., USA) at the end of the text.
+ *
+ * @author mlipper
+ */
 public class CountryParser extends AbstractRegexParser {
     private static final Pattern COUNTRY = Pattern.compile(
         "(?:.*)\\b(U\\.?S\\.?A\\.?|U\\.?S\\.?|(?:(?<!UNITED STATES OF )AMERICA)|UNITED STATES OF AMERICA|UNITED STATES)\\s*$",

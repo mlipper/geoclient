@@ -32,6 +32,7 @@ import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
@@ -48,13 +49,13 @@ public class RestControllerIntegrationTest {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(RestControllerIntegrationTest.class);
 
-    // TODO replace with environment variable
-    private static final String BASE_URI = "/geoclient/v2";
+    @Value("${server.servlet.context-path}")
+    private String baseUri;
 
     @SuppressWarnings({ "unchecked", "rawtypes" })
     @Test
     public void testAddress_jsonFileExtension(@Autowired RestTestClient client) {
-        URI uri = UriComponentsBuilder.fromPath(BASE_URI + ADDRESS_URI + ".json").queryParam("houseNumber",
+        URI uri = UriComponentsBuilder.fromPath(baseUri + ADDRESS_URI + ".json").queryParam("houseNumber",
             "100").queryParam("street", "Centre St").queryParam("borough", "Manhattan").build().toUri();
         LOGGER.info("URI={}", uri);
         EntityExchangeResult<Map> result = client.get().uri(
@@ -72,7 +73,7 @@ public class RestControllerIntegrationTest {
     @SuppressWarnings({ "unchecked", "rawtypes" })
     @Test
     public void testAddress_xmlFileExtension(@Autowired RestTestClient client) {
-        URI uri = UriComponentsBuilder.fromPath(BASE_URI + ADDRESS_URI + ".xml").queryParam("houseNumber",
+        URI uri = UriComponentsBuilder.fromPath(baseUri + ADDRESS_URI + ".xml").queryParam("houseNumber",
             "100").queryParam("street", "Centre St").queryParam("borough", "Manhattan").build().toUri();
         LOGGER.info("URI={}", uri);
         EntityExchangeResult<Map> result = client.get().uri(
@@ -90,7 +91,7 @@ public class RestControllerIntegrationTest {
     @SuppressWarnings({ "unchecked", "rawtypes" })
     @Test
     public void testAddress_noFileExtensionNoParam(@Autowired RestTestClient client) {
-        URI uri = UriComponentsBuilder.fromPath(BASE_URI + ADDRESS_URI).queryParam("houseNumber", "100").queryParam(
+        URI uri = UriComponentsBuilder.fromPath(baseUri + ADDRESS_URI).queryParam("houseNumber", "100").queryParam(
             "street", "Centre St").queryParam("borough", "Manhattan").build().toUri();
         LOGGER.info("URI={}", uri);
         // spotless:off
@@ -115,7 +116,7 @@ public class RestControllerIntegrationTest {
     @SuppressWarnings({ "unchecked", "rawtypes" })
     @Test
     public void testAddress_noFileExtensionJsonParam(@Autowired RestTestClient client) {
-        URI uri = UriComponentsBuilder.fromPath(BASE_URI + ADDRESS_URI).queryParam("houseNumber", "100").queryParam(
+        URI uri = UriComponentsBuilder.fromPath(baseUri + ADDRESS_URI).queryParam("houseNumber", "100").queryParam(
             "street", "Centre St").queryParam("borough", "Manhattan").queryParam("f", "json").build().toUri();
         LOGGER.info("URI={}", uri);
         // spotless:off
@@ -140,7 +141,7 @@ public class RestControllerIntegrationTest {
     @SuppressWarnings({ "unchecked", "rawtypes" })
     @Test
     public void testAddress_noFileExtensionXmlParam(@Autowired RestTestClient client) {
-        URI uri = UriComponentsBuilder.fromPath(BASE_URI + ADDRESS_URI).queryParam("houseNumber", "100").queryParam(
+        URI uri = UriComponentsBuilder.fromPath(baseUri + ADDRESS_URI).queryParam("houseNumber", "100").queryParam(
             "street", "Centre St").queryParam("borough", "Manhattan").queryParam("f", "xml").build().toUri();
         LOGGER.info("URI={}", uri);
         // spotless:off
@@ -165,7 +166,7 @@ public class RestControllerIntegrationTest {
     @SuppressWarnings({ "unchecked", "rawtypes" })
     @Test
     public void testStreetcode_FDG(@Autowired RestTestClient client) {
-        URI uri = UriComponentsBuilder.fromPath(BASE_URI + STREETCODE_URI).queryParam(STREET_CODE,
+        URI uri = UriComponentsBuilder.fromPath(baseUri + STREETCODE_URI).queryParam(STREET_CODE,
             "110610").build().toUri();
         LOGGER.info("URI={}", uri);
         // spotless:off
@@ -189,7 +190,7 @@ public class RestControllerIntegrationTest {
 
     @Test
     public void testVersion(@Autowired RestTestClient client) {
-        URI uri = UriComponentsBuilder.fromPath(BASE_URI + VERSION_URI).build().toUri();
+        URI uri = UriComponentsBuilder.fromPath(baseUri + VERSION_URI).build().toUri();
         LOGGER.info("URI={}", uri);
         // spotless:off
         EntityExchangeResult<Version> result = client.get()

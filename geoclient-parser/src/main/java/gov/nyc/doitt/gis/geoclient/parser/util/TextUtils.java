@@ -18,8 +18,20 @@ package gov.nyc.doitt.gis.geoclient.parser.util;
 import org.apache.commons.lang3.RegExUtils;
 import org.apache.commons.lang3.StringUtils;
 
+/**
+ * Text cleanup helpers for parser input.
+ *
+ * @author mlipper
+ */
 public class TextUtils {
 
+    /**
+     * Trims surrounding whitespace and punctuation (except trailing periods),
+     * puts spaces around ampersands and normalizes internal whitespace.
+     *
+     * @param s the text to sanitize, may be null
+     * @return the sanitized text, or {@code s} if it is null or empty
+     */
     public static String sanitize(String s) {
         if (s == null || s.isEmpty()) {
             return s;

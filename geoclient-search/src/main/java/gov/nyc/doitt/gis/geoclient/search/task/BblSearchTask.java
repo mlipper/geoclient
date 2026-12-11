@@ -25,9 +25,22 @@ import gov.nyc.doitt.gis.geoclient.search.request.BblRequest;
 import gov.nyc.doitt.gis.geoclient.search.request.Request;
 import gov.nyc.doitt.gis.geoclient.search.spi.ResponseStatusReader;
 
+/**
+ * Search task that looks up a {@link BblRequest} (borough, block and lot)
+ * using Geosupport Function BL.
+ *
+ * @author mlipper
+ */
 public class BblSearchTask extends SearchTask {
     private static final Logger LOGGER = LoggerFactory.getLogger(BblSearchTask.class);
 
+    /**
+     * Creates a task for the given BBL request.
+     *
+     * @param request the {@link BblRequest} to submit to Geosupport
+     * @param geosupport the invoker used to call Geosupport
+     * @param statusReader reads the status from the Geosupport result
+     */
     public BblSearchTask(Request request, GeosupportInvoker geosupport, ResponseStatusReader statusReader) {
         super(request, geosupport, statusReader);
     }

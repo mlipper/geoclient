@@ -113,12 +113,10 @@ public class Settings {
         return cmdList;
     }
 
-    // @TODO: test me!
     public boolean workingDirectoryExists() {
         return workingDirectory != null && workingDirectory.exists() && workingDirectory.isDirectory();
     }
 
-    // @TODO: test me!
     public boolean environmentIsSet() {
         return environment != null && !environment.isEmpty();
     }

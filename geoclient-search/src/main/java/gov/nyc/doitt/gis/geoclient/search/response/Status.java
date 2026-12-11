@@ -15,6 +15,14 @@
  */
 package gov.nyc.doitt.gis.geoclient.search.response;
 
+/**
+ * Overall outcome of a single-field search request.
+ *
+ * @author mlipper
+ */
 public enum Status {
-    OK, REJECTED
+    /** The search completed and produced a result. */
+    OK,
+    /** The search was rejected, e.g., because the input could not be handled. */
+    REJECTED
 }

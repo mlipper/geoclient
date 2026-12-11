@@ -17,15 +17,26 @@ package gov.nyc.doitt.gis.geoclient.search.request;
 
 import gov.nyc.doitt.gis.geoclient.search.InputValue;
 
+/**
+ * Request for a blockface identified by an on street and two cross streets.
+ *
+ * @author mlipper
+ */
 public class BlockfaceRequest extends CountyRequest {
     private InputValue onStreetInputValue;
     private InputValue crossStreetOneInputValue;
     private InputValue crossStreetTwoInputValue;
 
+    /** Creates a request with no input values at the initial level. */
     public BlockfaceRequest() {
         super();
     }
 
+    /**
+     * Creates a request with the same level and input values as the given request.
+     *
+     * @param anotherRequest the request to copy
+     */
     public BlockfaceRequest(BlockfaceRequest anotherRequest) {
         super(anotherRequest.getLevel(), anotherRequest.getBoroughInputValue(), anotherRequest.getZipInputValue());
         this.onStreetInputValue = anotherRequest.getOnStreetInputValue();
@@ -33,38 +44,83 @@ public class BlockfaceRequest extends CountyRequest {
         this.crossStreetTwoInputValue = anotherRequest.getCrossStreetTwoInputValue();
     }
 
+    /**
+     * Returns the on street value, or null if there is none.
+     *
+     * @return the on street value, or null if there is none
+     */
     public String getOnStreet() {
         return stringValueOrNull(onStreetInputValue);
     }
 
+    /**
+     * Returns the first cross street value, or null if there is none.
+     *
+     * @return the first cross street value, or null if there is none
+     */
     public String getCrossStreetOne() {
         return stringValueOrNull(crossStreetOneInputValue);
     }
 
+    /**
+     * Returns the second cross street value, or null if there is none.
+     *
+     * @return the second cross street value, or null if there is none
+     */
     public String getCrossStreetTwo() {
         return stringValueOrNull(crossStreetTwoInputValue);
     }
 
+    /**
+     * Returns the on street input value.
+     *
+     * @return the on street input value
+     */
     public InputValue getOnStreetInputValue() {
         return onStreetInputValue;
     }
 
+    /**
+     * Sets the on street input value.
+     *
+     * @param onStreetInputValue the on street input value
+     */
     public void setOnStreetInputValue(InputValue onStreetInputValue) {
         this.onStreetInputValue = onStreetInputValue;
     }
 
+    /**
+     * Returns the first cross street input value.
+     *
+     * @return the first cross street input value
+     */
     public InputValue getCrossStreetOneInputValue() {
         return crossStreetOneInputValue;
     }
 
+    /**
+     * Sets the first cross street input value.
+     *
+     * @param crossStreetOneInputValue the first cross street input value
+     */
     public void setCrossStreetOneInputValue(InputValue crossStreetOneInputValue) {
         this.crossStreetOneInputValue = crossStreetOneInputValue;
     }
 
+    /**
+     * Returns the second cross street input value.
+     *
+     * @return the second cross street input value
+     */
     public InputValue getCrossStreetTwoInputValue() {
         return crossStreetTwoInputValue;
     }
 
+    /**
+     * Sets the second cross street input value.
+     *
+     * @param crossStreetTwoInputValue the second cross street input value
+     */
     public void setCrossStreetTwoInputValue(InputValue crossStreetTwoInputValue) {
         this.crossStreetTwoInputValue = crossStreetTwoInputValue;
     }

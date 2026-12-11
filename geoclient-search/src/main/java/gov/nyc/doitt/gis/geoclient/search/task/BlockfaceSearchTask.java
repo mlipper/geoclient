@@ -26,9 +26,22 @@ import gov.nyc.doitt.gis.geoclient.search.request.BlockfaceRequest;
 import gov.nyc.doitt.gis.geoclient.search.request.Request;
 import gov.nyc.doitt.gis.geoclient.search.spi.ResponseStatusReader;
 
+/**
+ * Search task that looks up a {@link BlockfaceRequest} (an on-street between
+ * two cross streets) using Geosupport Function 3.
+ *
+ * @author mlipper
+ */
 public class BlockfaceSearchTask extends SearchTask {
     private static final Logger LOGGER = LoggerFactory.getLogger(BlockfaceSearchTask.class);
 
+    /**
+     * Creates a task for the given blockface request.
+     *
+     * @param request the {@link BlockfaceRequest} to submit to Geosupport
+     * @param geosupport the invoker used to call Geosupport
+     * @param statusReader reads the status from the Geosupport result
+     */
     public BlockfaceSearchTask(Request request, GeosupportInvoker geosupport, ResponseStatusReader statusReader) {
         super(request, geosupport, statusReader);
     }

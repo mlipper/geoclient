@@ -36,14 +36,31 @@ import org.slf4j.event.Level;
  */
 public interface IntegrationTestSupport {
 
+    /**
+     * Returns the {@code java.library.path} system property.
+     *
+     * @return the Java library path
+     */
     default String getJavaLibraryPath() {
         return System.getProperty("java.library.path");
     }
 
+    /**
+     * Returns the {@code java.io.tmpdir} system property.
+     *
+     * @return the Java temporary directory
+     */
     default String getJavaIoTmpdir() {
         return System.getProperty("java.io.tmpdir");
     }
 
+    /**
+     * Checks whether the given file matches an entry of the {@code PATH} system
+     * property.
+     *
+     * @param target the file to look for
+     * @return {@code true} if a matching path entry is found
+     */
     default boolean contains(File target) {
         List<String> paths = Arrays.asList(System.getProperty("PATH").split(File.separator));
         for (String string : paths) {
@@ -55,6 +72,13 @@ public interface IntegrationTestSupport {
         return false;
     }
 
+    /**
+     * Splits a path string on the platform path separator into files.
+     *
+     * @param key the path string, such as a library or class path
+     * @return the files for each path entry
+     * @throws NullPointerException if the path string is {@code null}
+     */
     default List<File> filesFromPathString(String key) {
         if (key == null) {
             throw new NullPointerException("Path string argument cannot be null");
@@ -67,14 +91,32 @@ public interface IntegrationTestSupport {
         return result;
     }
 
+    /**
+     * Returns the value of an environment variable as a file.
+     *
+     * @param name the environment variable name
+     * @return a file for the variable's value
+     */
     default File getEnvVarAsFile(String name) {
         return new File(System.getenv(name));
     }
 
+    /**
+     * Logs all environment variables, sorted by name, at the given level.
+     *
+     * @param level the level at which to log
+     * @param logger the logger to use
+     */
     default void logEnvironment(final Level level, final Logger logger) {
         LogLevelAdapter.logAll(level, logger, Collections.synchronizedSortedMap(new TreeMap<>(System.getenv())));
     }
 
+    /**
+     * Logs all system properties, sorted by name, at the given level.
+     *
+     * @param level the level at which to log
+     * @param logger the logger to use
+     */
     default void logSystemProperties(final Level level, final Logger logger) {
         LogLevelAdapter.logAll(level, logger, Collections.synchronizedSortedMap(new TreeMap<>(System.getProperties())));
     }

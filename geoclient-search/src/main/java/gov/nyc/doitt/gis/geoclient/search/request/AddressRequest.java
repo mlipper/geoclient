@@ -17,21 +17,37 @@ package gov.nyc.doitt.gis.geoclient.search.request;
 
 import gov.nyc.doitt.gis.geoclient.search.InputValue;
 
+/**
+ * Request for an address consisting of a house number, street and borough or zip code.
+ *
+ * @author mlipper
+ */
 public class AddressRequest extends PlaceRequest {
     private InputValue basicHouseNumberInputValue;
     private InputValue houseNumberSuffixInputValue;
 
+    /** Creates a request with no input values at the initial level. */
     public AddressRequest() {
         super();
     }
 
     // Copy constructor
+    /**
+     * Creates a request with the same level and input values as the given request.
+     *
+     * @param anotherRequest the request to copy
+     */
     public AddressRequest(AddressRequest anotherRequest) {
         super(anotherRequest);
         this.basicHouseNumberInputValue = anotherRequest.getBasicHouseNumberInputValue();
         this.houseNumberSuffixInputValue = anotherRequest.getHouseNumberSuffixInputValue();
     }
 
+    /**
+     * Returns the house number combined with its suffix, or null if neither is present.
+     *
+     * @return the house number with suffix, or null if neither is present
+     */
     public String getHouseNumber() {
         String basic = stringValueOrNull(basicHouseNumberInputValue);
         String suffix = stringValueOrNull(houseNumberSuffixInputValue);
@@ -41,18 +57,38 @@ public class AddressRequest extends PlaceRequest {
         return (basic != null ? basic : "") + (suffix != null ? suffix : "");
     }
 
+    /**
+     * Returns the basic house number input value.
+     *
+     * @return the basic house number input value
+     */
     public InputValue getBasicHouseNumberInputValue() {
         return basicHouseNumberInputValue;
     }
 
+    /**
+     * Sets the basic house number input value.
+     *
+     * @param basicHouseNumberInputValue the basic house number input value
+     */
     public void setBasicHouseNumberInputValue(InputValue basicHouseNumberInputValue) {
         this.basicHouseNumberInputValue = basicHouseNumberInputValue;
     }
 
+    /**
+     * Returns the house number suffix input value.
+     *
+     * @return the house number suffix input value
+     */
     public InputValue getHouseNumberSuffixInputValue() {
         return houseNumberSuffixInputValue;
     }
 
+    /**
+     * Sets the house number suffix input value.
+     *
+     * @param houseNumberSuffixInputValue the house number suffix input value
+     */
     public void setHouseNumberSuffixInputValue(InputValue houseNumberSuffixInputValue) {
         this.houseNumberSuffixInputValue = houseNumberSuffixInputValue;
     }
@@ -69,7 +105,6 @@ public class AddressRequest extends PlaceRequest {
                 || isAssigned(houseNumberSuffixInputValue);
     }
 
-    // TODO TESTME
     @Override
     public String summarize() {
         return String.format("address [houseNumber=%s, street=%s, borough=%s, zip=%s]", getHouseNumber(), getStreet(),
