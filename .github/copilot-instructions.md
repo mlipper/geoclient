@@ -118,3 +118,14 @@ The repo ships a `.devcontainer/devcontainer.json` targeting **linux/amd64** onl
 5. Clean up `ByteBufferUtils` in `geoclient-jni`: remove unused methods (e.g., `encode` and `decode(byte[])` have no callers) and/or make the `encode` instance method `static` like the rest of the class.
 6. Verify that the gov.nyc.doitt.gis.geoclient.api.Response class is not used directly or via reflection and can be safely removed if it is no longer needed.
 7. Remove methods for getting subproject versions from the gov.nyc.doitt.gis.geoclient.api.version.Version class since the subprojects are no longer tracked individually.
+8. Documentation build and publishing.
+
+I would like to upgrade the documentation subproject to use the newer 5.2 asciidoctor gradle plugin suite. In doing so, I'd like to refactor how this project produces documentation in general.
+
+Right now, there are custom plugins (in buildSrc) and custom tasks (several places) that participate in creating the HTML from asciidoc and aggregate Javadoc that comprise the GitHub Pages site. This has led to complicated lifecycle task dependencies controlled by several different strategies in sources from several different project directories.
+
+I want to simplify this process by consolidating the documentation build logic into a more coherent and maintainable structure, leveraging the capabilities of the 5.2 asciidoctor plugin and reducing the reliance on custom scripts and tasks scattered across the project.
+
+The 5.2 Gradle Plugin Suite documentation starts here: https://docs.asciidoctor.org/gradle-plugin/latest/
+
+An analysis of the current documentation build and proposed refactoring ideas is in `etc/doc-refactor-claude-opus-5.5.md`.
