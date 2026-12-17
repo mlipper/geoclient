@@ -38,10 +38,12 @@ ENV GS_LIBRARY_PATH="${GEOSUPPORT_BASEDIR}/current/lib"
 ENV GS_INCLUDE_PATH="${GEOSUPPORT_BASEDIR}/current/include"
 
 ### Build, test and coverage
+# verifySamples fails the build if the committed documentation samples no longer match the
+# structure of the service's responses. It starts the service, so it needs Geosupport.
 FROM base AS builder
 
 RUN set -ex \
-  && gradle clean build testCodeCoverageReport integrationTestCodeCoverageReport --continue \
+  && gradle clean build testCodeCoverageReport integrationTestCodeCoverageReport :documentation:verifySamples --continue \
   && mkdir -p ./dist/ci/test-results ./dist/ci/coverage \
   && [ -f "${JARFILE}" ] || exit 1 \
   && cp -v "${JARFILE}" /app/dist/geoclient.jar \
