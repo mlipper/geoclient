@@ -21,28 +21,22 @@ import org.gradle.api.Plugin;
 import org.gradle.api.Project;
 import org.gradle.api.logging.Logger;
 import org.gradle.api.logging.Logging;
-import org.gradle.api.tasks.Sync;
 import org.gradle.api.tasks.TaskProvider;
 
 import geoclientbuild.server.ApiServerExtension;
 import geoclientbuild.server.ApiServerPlugin;
-import geoclientbuild.server.StartServer;
-import geoclientbuild.server.StopServer;
+import geoclientbuild.server.ApiServerService;
 
 /**
- * Plugin to configure documentation generation for Geoclient.
+ * Plugin to configure generation of the sample API responses used by the
+ * documentation.
  */
 public class DocumentationPlugin implements Plugin<Project> {
 
-    public static final String ASCIIDOCTOR_PLUGIN_NAME = "org.asciidoctor.jvm.convert";
-    public static final String ASCIIDOCTOR_TASK_NAME = "asciidoctor";
     public static final String GENERATE_SAMPLES_TASK_NAME = "generateSamples";
     public static final String SAMPLES_EXTENSION_NAME = "samples";
-    public static final String SYNC_GENERATED_SOURCE_TASK_NAME = "syncGeneratedSource";
-    public static final String DEFAULT_DOCUMENTATION_TASK_NAME = "asciidoctor";
     public static final String DEFAULT_SAMPLE_REQUESTS_FILE = "src/main/resources/requests.json";
     public static final String DEFAULT_SAMPLES_RESPONSE_DIR = "generated/samples";
-    public static final String DEFAULT_SAMPLES_SOURCE_DIR = "src/docs/asciidoc/samples";
 
     private Logger logger = Logging.getLogger(DocumentationPlugin.class);
 
@@ -56,45 +50,27 @@ public class DocumentationPlugin implements Plugin<Project> {
                 t.getRequestsFile().convention(extension.getSampleRequestsFile());
                 t.getDestinationDirectory().convention(extension.getSamplesResponseDirectory());
                 project.getPluginManager().withPlugin(ApiServerPlugin.APISERVER_PLUGIN_NAME, p -> {
-                    // If the ApiServerPlugin is applied, ensure the API server is running
-                    // before generating samples, and stop it afterwards.
+                    // If the ApiServerPlugin is applied, the API server is run by a build
+                    // service which starts it when samples are generated and stops it when
+                    // the build finishes.
                     logger.info("The {} plugin has been applied.", p.getClass().getSimpleName());
-                    logger.info("Configuring {} task to depend on API server tasks.", GENERATE_SAMPLES_TASK_NAME);
-                    t.dependsOn(StartServer.TASK_NAME);
-                    t.finalizedBy(StopServer.TASK_NAME);
-                    ApiServerExtension apiServerExtension = project.getExtensions().findByType(
-                        ApiServerExtension.class);
-                    if (apiServerExtension != null) {
-                        t.getBaseUri().set(apiServerExtension.getBaseUri().get());
-                    }
+                    ApiServerExtension apiServerExtension = project.getExtensions().getByType(ApiServerExtension.class);
+                    t.getBaseUri().set(apiServerExtension.getBaseUri());
+                    t.getServerJar().set(apiServerExtension.getServerJar());
+                    t.getApiServer().set(apiServerExtension.getService());
+                    t.usesService(project.getGradle().getSharedServices().getRegistrations().getByName(
+                        ApiServerService.SERVICE_NAME).getService());
                 });
             });
-        project.getTasks().register(SYNC_GENERATED_SOURCE_TASK_NAME, Sync.class, t -> {
-            t.setGroup(DOCUMENTATION_GROUP);
-            t.setDescription("Copy generated samples to the main source set.");
-            // Implies dependsOn relationship with GenerateSamples task.
-            t.from(generateSamplesProvider.get());
-            t.into(extension.getSamplesSourceDirectory().get());
-        });
-        project.getPluginManager().withPlugin(ASCIIDOCTOR_PLUGIN_NAME, (plugin) -> {
-            project.getTasks().named(ASCIIDOCTOR_TASK_NAME, task -> {
-                if (extension.getSyncSamples().getOrElse(false)) {
-                    task.dependsOn(SYNC_GENERATED_SOURCE_TASK_NAME);
-                }
-            });
-        });
+        logger.info("Registered task {}.", generateSamplesProvider.getName());
     }
 
     private SamplesExtension registerExtension(Project project) {
         SamplesExtension extension = project.getExtensions().create(SAMPLES_EXTENSION_NAME, SamplesExtension.class);
-        extension.getDocumentationTaskName().set(DEFAULT_DOCUMENTATION_TASK_NAME);
         extension.getSampleRequestsFile().convention(
             project.getLayout().getProjectDirectory().file(DEFAULT_SAMPLE_REQUESTS_FILE));
         extension.getSamplesResponseDirectory().convention(
             project.getLayout().getBuildDirectory().dir(DEFAULT_SAMPLES_RESPONSE_DIR));
-        extension.getSamplesSourceDirectory().convention(
-            project.getLayout().getProjectDirectory().dir(DEFAULT_SAMPLES_SOURCE_DIR));
-        extension.getSyncSamples().convention(true);
         return extension;
     }
 }

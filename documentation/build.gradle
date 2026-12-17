@@ -31,10 +31,6 @@ dependencies {
     javadocClasspath libs.apiguardian.api
 }
 
-samples {
-    syncSamples = false
-}
-
 def bootJarFile = layout.file(provider {
     project.configurations.apiServerClasspath.singleFile
 })
@@ -47,8 +43,14 @@ apiserver {
     sleepSecondsAfterStop = 2
 }
 
+// The boot jar is resolved from a configuration which is not tracked as a
+// task dependency of the tasks that use it.
 tasks.named('startServer') {
-    dependsOn(':geoclient-service:dockerJar')
+    dependsOn configurations.apiServerClasspath
+}
+
+tasks.named('generateSamples') {
+    dependsOn configurations.apiServerClasspath
     // Avoid starting the server while the CPU is busy generating Javadoc
     mustRunAfter('javadoc')
 }

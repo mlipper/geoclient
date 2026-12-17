@@ -31,6 +31,11 @@ public interface ApiServerExtension {
 
     Property<Long> getSleepSecondsAfterStop();
 
+    Property<Long> getStartupTimeoutSeconds();
+
+    /** The shared build service which runs the server for the duration of a build. */
+    Property<ApiServerService> getService();
+
     Property<String> getJavaCommand();
 
     Property<URI> getBaseUri();

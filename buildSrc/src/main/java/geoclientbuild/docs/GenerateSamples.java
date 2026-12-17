@@ -34,13 +34,18 @@ import org.gradle.api.file.RegularFileProperty;
 import org.gradle.api.provider.Property;
 import org.gradle.api.tasks.Input;
 import org.gradle.api.tasks.InputFile;
+import org.gradle.api.tasks.Internal;
+import org.gradle.api.tasks.Optional;
 import org.gradle.api.tasks.OutputDirectory;
+import org.gradle.api.tasks.PathSensitive;
+import org.gradle.api.tasks.PathSensitivity;
 import org.gradle.api.tasks.TaskAction;
 
 import geoclientbuild.client.HttpClient;
 import geoclientbuild.client.Request;
 import geoclientbuild.client.Response;
 import geoclientbuild.client.RestClient;
+import geoclientbuild.server.ApiServerService;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.JsonNode;
@@ -56,13 +61,30 @@ abstract public class GenerateSamples extends DefaultTask {
     abstract public Property<URI> getBaseUri();
 
     @InputFile
+    @PathSensitive(PathSensitivity.NONE)
     abstract public RegularFileProperty getRequestsFile();
+
+    /**
+     * The jar of the service which generates the samples, if it is run by the
+     * build. Declared as an input so samples are regenerated when it changes.
+     */
+    @Optional
+    @InputFile
+    @PathSensitive(PathSensitivity.NONE)
+    abstract public RegularFileProperty getServerJar();
+
+    /** Runs the service for the duration of the build when it is set. */
+    @Internal
+    abstract public Property<ApiServerService> getApiServer();
 
     @OutputDirectory
     abstract public DirectoryProperty getDestinationDirectory();
 
     @TaskAction
     public void generateSamples() {
+        if (getApiServer().isPresent()) {
+            getApiServer().get().ensureStarted();
+        }
         JsonMapper.Builder builder = JsonMapper.builder();
         builder.enable(SerializationFeature.INDENT_OUTPUT);
         JsonMapper mapper = builder.build();
