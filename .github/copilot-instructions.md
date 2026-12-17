@@ -103,7 +103,7 @@ Convention plugins are applied by name, not by class:
 The `documentation` project owns the whole site and does not apply the Java conventions:
 - `org.asciidoctor.jvm` (5.x model) converts `src/docs/asciidoc` using the `asciidoc { publications { main { ... } } }` DSL. Generated samples and aggregate Javadoc are external sources; images and `api/` are published through `resources` patterns (relative to the source directory).
 - `io.freefair.aggregate-javadoc` provides the `javadoc` task. Modules whose Javadoc is included are listed as `javadoc project(...)` dependencies.
-- `generateSamples` (buildSrc `geoclientbuild.documentation`) calls the running service. `ApiServerService` is a shared build service that starts the service on first use and stops it when the build ends; `startServer`/`stopServer` remain for manual use.
+- `generateSamples` (buildSrc `geoclientbuild.documentation`) calls the running service. It is cacheable (only response structure matters, not Geosupport data values); use `--refresh` to force new samples. `ApiServerService` is a shared build service that starts the service on first use and stops it when the build ends; `startServer`/`stopServer` remain for manual use.
 - `:documentation:site` assembles `build/site` and is finalized by `verifySite`, which fails if expected pages are missing. CI (`ci/Dockerfile`, `.github/workflows/docs.yml`) only runs this task.
 
 ### Spring Boot version
