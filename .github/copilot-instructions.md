@@ -128,4 +128,4 @@ I want to simplify this process by consolidating the documentation build logic i
 
 The 5.2 Gradle Plugin Suite documentation starts here: https://docs.asciidoctor.org/gradle-plugin/latest/
 
-An analysis of the current documentation build and proposed refactoring ideas is in `etc/doc-refactor-claude-opus-5.5.md`.
+An analysis of the current documentation build and proposed refactoring ideas is in `etc/doc-refactor.md`.

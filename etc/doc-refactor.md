@@ -1,0 +1,146 @@
+TODO item 8 asks for one thing: produce the GitHub Pages site (user guide plus aggregate Javadoc) from a single place using the new 5.x "model5" Asciidoctor plugin, instead of spreading the logic across the root build, `buildSrc` and the `documentation` project. Aggregate Javadoc will come from the `io.freefair.aggregate-javadoc` plugin rather than custom code. Nothing has been changed or run yet; below is what I found and how I'd approach it.
+
+Sources used: the [Asciidoctor 5.x model docs](https://docs.asciidoctor.org/gradle-plugin/latest/model5/introduction/), the [upgrade guide](https://docs.asciidoctor.org/gradle-plugin/latest/upgrading/) and the [FreeFair reference](https://docs.freefair.io/gradle-plugins/current/reference/).
+
+## Success criteria
+
+The migration goes straight from the 4.x plugin to the 5.2.x model; there is no intermediate step on the deprecated "classic" plugin.
+
+Look and feel is **not** a goal. Different styling, fonts, highlighting or page chrome in the generated site is acceptable. The migration is done when:
+1. **All content is still present.** Every page, section, include, image and sample that is in the current site is in the new one, and the aggregate Javadoc is published under `api/`.
+2. **Everything renders without error.** The Asciidoctor run completes with no errors or warnings about missing includes, missing attributes or unresolved references, and no broken links to images, samples or `api/index.html`.
+
+This means the comparison against the old output is a content check (same set of files, same headings and text, nothing missing), not a byte-for-byte `diff -r`. The plugin version change alone will produce noisy differences in generated HTML that don't matter.
+
+## Why it's complicated now
+
+The documentation logic is spread over five places:
+
+| Where | What it does |
+|---|---|
+| Root [build.gradle](../build.gradle) | Applies `geoclientbuild.aggregate-javadoc`, defines Javadoc header values in `ext` (also read by `geoclient.java-conventions`), defines `docsPrereqs` (runs `build` on every subproject, including tests), and makes every task in every subproject `mustRunAfter clean`. |
+| [AggregateJavadocPlugin.java](../buildSrc/src/main/java/geoclientbuild/docs/AggregateJavadocPlugin.java) | Walks through every subproject and uses `afterEvaluate`/`projectsEvaluated`, which doesn't work with configuration cache or project isolation. |
+| [DocumentationPlugin.java](../buildSrc/src/main/java/geoclientbuild/docs/DocumentationPlugin.java) | `generateSamples` depends on `startServer` and is finalized by `stopServer`. The `syncGeneratedSource` path is dead code because `syncSamples = false`. |
+| [documentation/build.gradle](../documentation/build.gradle) | Two staging `Sync` tasks, `asciidoctor dependsOn build + docsPrereqs`, a `finalizedBy` check, and workarounds for upstream issues #564, #597 and #599. |
+| [ci/Dockerfile](../ci/Dockerfile) and [docs.yml](../.github/workflows/docs.yml) | Hard-code `build/docs/asciidoc` and repeat the `index.html` checks. |
+
+A few smaller problems:
+- `documentation` applies `geoclient.library-conventions`, so it gets java-library, Maven publishing and Checkstyle for no reason. It also means a `javadoc` task exists in that project, which matters for idea 3.
+- `startServer` depends on `:geoclient-service:dockerJar`, but the jar it actually runs comes from the `apiServer` configuration, which is `bootJar`.
+- The catalog entries `asciidoctor-jvm-convert` and `asciidoctor-jvm-pdf` aren't referenced by any build script.
+
+## Ideas
+
+**1. `documentation` becomes the only owner of the site.**
+Remove all documentation logic from the root build (`aggregate-javadoc`, `docsPrereqs`, the aggregate Javadoc options). The project should apply `base`, the Asciidoctor and FreeFair plugins, and a small `geoclient.documentation-conventions` script plugin if you want one.
+
+The Javadoc header snippet (`javadocStringOptPosition`/`javadocStringOptContent`) is currently defined in root `ext` and also read by [geoclient.java-conventions.gradle](../buildSrc/src/main/groovy/geoclient.java-conventions.gradle) for the per-project Javadoc. It cannot simply be deleted with the rest. Move it into `geoclient.java-conventions` (or a shared file) so the per-project and aggregate Javadoc keep using one definition.
+
+**2. Switch to the 5.x model (`org.asciidoctor.jvm`).**
+This removes the separate task configuration, the staging tasks and the three upstream workarounds, and it supports configuration cache. The DSL below matches the 5.x docs; the sketch has not been run.
+
+```groovy
+plugins {
+    id 'base'
+    alias(libs.plugins.asciidoctorJvm)   // org.asciidoctor.jvm 5.2.0
+    alias(libs.plugins.freefairAggregateJavadoc)
+    id 'geoclientbuild.apiserver'
+}
+
+asciidoc {
+    publications {
+        main {
+            sourceSet {
+                sourceDir = 'src/docs/asciidoc'
+                sources { include 'index.adoc', 'changes.adoc' }
+                externalSource {                       // replaces prepareAsciidocSource
+                    builtBy 'generateSamples'
+                    from tasks.named('generateSamples').map { it.outputs.files }
+                    into 'samples'
+                }
+                resources {                            // replaces prepareAsciidocAssets
+                    from('src/docs/asciidoc/images') { into 'images' }
+                    from(tasks.named('javadoc')) { into 'api' }
+                }
+                docInfo { docInfoDir = 'src/docs/asciidoc' }
+                attributes {
+                    addAll idprefix: '', idseparator: '-', imagesdir: './images',
+                           toc: 'left', toclevels: 2, sectanchors: true, sectlinks: true,
+                           sectnums: '', 'source-highlighter': 'rouge', 'rouge-style': 'monokai'
+                }
+                missingIncludesAreFatal()              // a missing sample include fails the build
+            }
+            output 'asciidoctorj', 'html'
+        }
+    }
+}
+```
+
+Things to verify during the migration (each of these differs from the first draft of this document):
+- **Resource paths.** The images live in `src/docs/asciidoc/images`, not in `documentation/images`, and the old build copied them with `from(sourceDir)`. There is no `js/` directory in the source tree, so the old `'js/**'` include is probably dead; drop it unless something is found that needs it. The docs don't say what a relative path in `resources { from ... }` is resolved against, so use explicit paths as above and confirm the images land in the output.
+- **Docinfo (low priority).** `docinfo.html` contains only CSS (a font family and the `.geo`, `.support` and `.client` classes), so losing it affects appearance, not content. The `docInfo` block in the sketch may or may not replace the old `docinfo: 'shared'` attribute; the docs don't say. Try it, and if the styles aren't applied, either keep the `docinfo` attribute or drop the file, since look and feel isn't a goal. Check whether any `.adoc` file uses those role names, since an unstyled role is harmless but an unresolved reference is not.
+- **Base directory and includes.** The old build calls `baseDirFollowsSourceDir()`. The upgrade guide only says `baseDirFollowSourceFiles` no longer exists; it does not say what the new default is. Confirm that includes in `parts/` and `legacy/` still resolve. Also note that when a publication has external sources, 5.x converts from an intermediate working directory that the sources are copied into, so confirm that the `include::samples/...` paths in [endpoints.adoc](../documentation/src/docs/asciidoc/parts/endpoints.adoc) still resolve.
+- **Attributes.** The plugin sets these defaults: `gradle-project-name`, `gradle-project-group`, `gradle-project-version`, `gradle-projectdir`, `gradle-rootdir`, `includedir` and `gradle-relative-srcdir` (which now means "path from the document back to the source directory"). The existing custom attributes `gradle-docs` and `gradle-test-logging` in [attributes.adoc](../documentation/src/docs/asciidoc/attributes.adoc) do not collide with these, so renaming them is optional. Unlike the classic plugin, 5.x does not set `revnumber` from the project version; add it in the `attributes` block if the docs use it.
+- **Task names.** The publication tasks are not named `asciidoctor`. Add a stable alias task (see idea 6) and update everything that refers to `:documentation:asciidoctor`: `defaultTasks` in `documentation/build.gradle`, the Dockerfile, `docs.yml` and the documentation notes in `copilot-instructions.md`.
+
+**3. Replace `AggregateJavadocPlugin` with `io.freefair.aggregate-javadoc`.**
+Current versions of the plugin (8.0 and later, 9.8.3 at the time of writing, which targets Gradle 9.8.2 and works with the 9.9.4 wrapper) work differently from the old `aggregateJavadoc` task that the legacy plugin provided:
+- It adds the `javadoc` task to the project where it is applied, plus a `javadoc` dependency configuration. Projects whose sources should be included are added to that configuration.
+- It can be applied to the root project or to a separate subproject. Apply it to `documentation`, so the root build is free of documentation logic.
+
+```groovy
+dependencies {
+    javadoc project(':geoclient-core')
+    javadoc project(':geoclient-jni')
+    javadoc project(':geoclient-parser')
+    javadoc project(':geoclient-service')
+    javadoc project(':geoclient-xml')
+    // other modules whose Javadoc belongs in the user guide
+}
+```
+
+List the projects explicitly rather than using the plugin's "add every `java` subproject" snippet. That snippet reaches into other projects from `documentation`, which is the same cross-project configuration problem the custom plugin has, and it would have to exclude `documentation` and `geoclient-cli` (or whatever shouldn't be published) anyway.
+
+Move the options currently set by the custom plugin and the root build onto `tasks.named('javadoc')` in `documentation` (or into a convention shared with `geoclient.java-conventions` so both can't drift): `encoding = 'UTF-8'`, `memberLevel = PROTECTED`, `author`, `version`, `quiet`, `Xdoclint:none` and the "New to Geoclient?" header snippet. Keep `failOnError = true`.
+
+Things to verify:
+- That applying the plugin to `documentation` works once `documentation` no longer applies `geoclient.library-conventions`. If `documentation` still applies `java-library`, the plugin's `javadoc` task will clash with that project's own `javadoc` task.
+- That the `javadoc` configuration picks up the dependencies of each module for the classpath, including `geoclient-jni`, without forcing the full `build` (tests) of each module. I haven't confirmed how the plugin resolves each project's classpath, so check which tasks actually run with `--dry-run`.
+- That `-Werror` and doclint settings from `geoclient.java-conventions` don't make the aggregate Javadoc stricter than it is today.
+
+Deleted by this change: `AggregateJavadocPlugin`, `AggregateJavadocExtension`, `cleanAggregateJavadoc`, the root `aggregateJavadocOptions` block and the `aggregateJavadocOutputDir` property. Add the FreeFair plugin to `gradle/libs.versions.toml`.
+
+**4. Declare real inputs instead of "build everything first".**
+Drop `dependsOn build` and `docsPrereqs`. With ideas 2 and 3, the site depends only on the boot jar, the Javadoc inputs and the generated samples. Right now docs builds run every test suite, so this is the biggest speed improvement.
+
+Leave the root `mustRunAfter clean` hook alone. It applies to every task in every subproject, not just documentation, so it isn't part of this work. Revisit it separately.
+
+**5. Simplify sample generation (the part that really needs custom code).**
+- Keep `GenerateSamples` and the API server code. Turn the server into a Gradle `BuildService` that starts on first use and stops when the build finishes, instead of using `dependsOn startServer` / `finalizedBy stopServer`.
+- Mark `GenerateSamples` as cacheable only if all of its real inputs are declared: `requests.json`, the boot jar, and something that identifies the Geosupport version/data in use. Without the last one, cached samples would silently go stale when Geosupport data changes. If that can't be declared reliably, leave the task uncacheable.
+- Delete `SyncGeneratedSource` and `syncSamples`.
+- Remove the `startServer` → `:geoclient-service:dockerJar` dependency, since the jar used comes from the `apiServer` configuration (`bootJar`). Do **not** remove the `dockerJar` task itself: [ci/Dockerfile](../ci/Dockerfile) and the CI workflows use `build/libs/geoclient.jar`.
+
+You also need to decide whether CI should generate samples or whether they should be committed. Committing them, with a separate `refreshSamples` task, would let docs build without Geosupport, at the risk of samples going stale.
+
+**6. One task produces the site, one task verifies it.**
+- Add `:documentation:site`, a `Sync` from the publication output into `build/site`, and use it as the stable name for CI.
+- Add `verifySite`, attached to `check`, that requires `index.html` and `api/index.html` to exist. Optionally extend it to fail if any expected page or sample is missing, so the "all content is present" criterion is checked on every build.
+- The Dockerfile and `docs.yml` then just run `gradle :documentation:site` and copy `build/site`. The duplicate shell checks can go.
+
+## Suggested migration order
+0. Build the site with the current setup and save a copy of `documentation/build/docs/asciidoc` as the baseline. Record the list of generated files (and, if useful, page titles and headings) so content can be compared later.
+1. Move straight to the 5.2.x model (idea 2). Work in small commits so that a content regression can be traced to one change (for example with `git bisect`):
+   1. Catalog entries, plugin id and an empty publication that converts `index.adoc` and `changes.adoc`.
+   2. Sources and `missingIncludesAreFatal()`; fix any includes that no longer resolve.
+   3. Resources (images, and `api/` once Javadoc is wired in).
+   4. Attributes, then docinfo last, since docinfo is only cosmetic.
+   5. External source for the generated samples.
+   
+   After each commit, check the output against the success criteria: nothing missing from the baseline file list, no errors or warnings in the run, no broken links. Don't chase HTML differences that are only styling.
+2. Replace the aggregate Javadoc with the FreeFair plugin (idea 3) and remove `docsPrereqs` (idea 4). Check that `api/index.html` exists and that its content covers the same modules as before.
+3. Rework sample generation (idea 5). Check that the same set of sample files is generated.
+4. Add the site and verification tasks and update CI (idea 6). Then delete the obsolete `buildSrc` classes and update the documentation notes in `copilot-instructions.md`.
+
+## Open decision
+- Should samples be generated in CI or committed to the repository?
