@@ -59,6 +59,22 @@ asciidoc {
                 resources {
                     include 'images/**', 'api/**'
                 }
+                attributes {
+                    addAll docinfo: 'shared',
+                           idprefix: '',
+                           idseparator: '-',
+                           imagesdir: './images',
+                           sectanchors: true,
+                           sectlinks: true,
+                           sectnums: '',
+                           toc: 'left',
+                           toclevels: 2,
+                           'source-highlighter': 'rouge',
+                           'rouge-style': 'monokai'
+                }
+                docInfo {
+                    docInfoDir = 'src/docs/asciidoc'
+                }
                 missingIncludesAreFatal()
             }
             output 'asciidoctorj', 'html'
