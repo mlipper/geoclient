@@ -16,11 +16,13 @@
 package geoclientbuild.docs;
 
 import static org.gradle.api.plugins.JavaBasePlugin.DOCUMENTATION_GROUP;
+import static org.gradle.api.plugins.JavaBasePlugin.VERIFICATION_GROUP;
 
 import org.gradle.api.Plugin;
 import org.gradle.api.Project;
 import org.gradle.api.logging.Logger;
 import org.gradle.api.logging.Logging;
+import org.gradle.api.tasks.Sync;
 import org.gradle.api.tasks.TaskProvider;
 
 import geoclientbuild.server.ApiServerExtension;
@@ -34,9 +36,12 @@ import geoclientbuild.server.ApiServerService;
 public class DocumentationPlugin implements Plugin<Project> {
 
     public static final String GENERATE_SAMPLES_TASK_NAME = "generateSamples";
+    public static final String REFRESH_SAMPLES_TASK_NAME = "refreshSamples";
+    public static final String VERIFY_SAMPLES_TASK_NAME = "verifySamples";
     public static final String SAMPLES_EXTENSION_NAME = "samples";
     public static final String DEFAULT_SAMPLE_REQUESTS_FILE = "src/main/resources/requests.json";
     public static final String DEFAULT_SAMPLES_RESPONSE_DIR = "generated/samples";
+    public static final String DEFAULT_SAMPLES_SOURCE_DIR = "src/docs/asciidoc/samples";
 
     private Logger logger = Logging.getLogger(DocumentationPlugin.class);
 
@@ -62,7 +67,19 @@ public class DocumentationPlugin implements Plugin<Project> {
                         ApiServerService.SERVICE_NAME).getService());
                 });
             });
-        logger.info("Registered task {}.", generateSamplesProvider.getName());
+        project.getTasks().register(REFRESH_SAMPLES_TASK_NAME, Sync.class, t -> {
+            t.setGroup(DOCUMENTATION_GROUP);
+            t.setDescription("Replaces the committed samples with newly generated ones. Requires Geosupport.");
+            t.from(generateSamplesProvider);
+            t.into(extension.getSamplesSourceDirectory());
+        });
+        project.getTasks().register(VERIFY_SAMPLES_TASK_NAME, CompareSamples.class, t -> {
+            t.setGroup(VERIFICATION_GROUP);
+            t.setDescription(
+                "Fails if the structure of newly generated samples differs from the committed ones. Requires Geosupport.");
+            t.getExpected().set(extension.getSamplesSourceDirectory());
+            t.getActual().set(generateSamplesProvider.flatMap(GenerateSamples::getDestinationDirectory));
+        });
     }
 
     private SamplesExtension registerExtension(Project project) {
@@ -71,6 +88,8 @@ public class DocumentationPlugin implements Plugin<Project> {
             project.getLayout().getProjectDirectory().file(DEFAULT_SAMPLE_REQUESTS_FILE));
         extension.getSamplesResponseDirectory().convention(
             project.getLayout().getBuildDirectory().dir(DEFAULT_SAMPLES_RESPONSE_DIR));
+        extension.getSamplesSourceDirectory().convention(
+            project.getLayout().getProjectDirectory().dir(DEFAULT_SAMPLES_SOURCE_DIR));
         return extension;
     }
 }

@@ -64,11 +64,6 @@ asciidoc {
                     include 'index.adoc', 'changes.adoc'
                 }
                 externalSource {
-                    builtBy 'generateSamples'
-                    from tasks.named('generateSamples').map { it.outputs.files }
-                    into 'samples'
-                }
-                externalSource {
                     builtBy 'javadoc'
                     from tasks.named('javadoc').map { it.outputs.files }
                     into 'api'

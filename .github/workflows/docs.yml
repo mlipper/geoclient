@@ -23,8 +23,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
 
-      # Same Docker/Geosupport approach as CI: generating the sample responses
-      # used by the user guide requires the native Geosupport libraries.
+      # Same Docker/Geosupport approach as CI: the docs stage checks that the committed
+      # sample responses still match the service, which requires the native Geosupport libraries.
       - name: Build documentation site in Docker
         env:
           DOCKER_BUILDKIT: "1"

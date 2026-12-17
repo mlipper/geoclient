@@ -26,4 +26,7 @@ public interface SamplesExtension {
     RegularFileProperty getSampleRequestsFile();
 
     DirectoryProperty getSamplesResponseDirectory();
+
+    /** Where the samples which are included in the documentation are committed. */
+    DirectoryProperty getSamplesSourceDirectory();
 }

@@ -1,0 +1,15 @@
+// tag::user_guide[]
+{
+  "streetcode" : {
+    "boroughCode1In" : "1",
+    "firstStreetCode" : "11061001100",
+    "firstStreetNameNormalized" : "ADAM CLAYTON POWELL JR BOULEVARD",
+    "geosupportFunctionCode" : "DG",
+    "geosupportReturnCode" : "00",
+    "streetCode1In" : "1061001",
+    "streetNameNormalizationFormatFlagIn" : "S",
+    "streetNameNormalizationLengthLimitIn" : "32",
+    "workAreaFormatIndicatorIn" : "C"
+  }
+}
+// end::user_guide[]
