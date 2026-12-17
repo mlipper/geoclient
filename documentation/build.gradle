@@ -38,32 +38,6 @@ tasks.named('startServer') {
     dependsOn(':geoclient-service:dockerJar')
 }
 
-def stagedAsciidocSourceDir = layout.buildDirectory.dir('generated/docs/asciidoc-src')
-def stagedAsciidocAssetsDir = layout.buildDirectory.dir('generated/docs/asciidoc-assets')
-
-tasks.register('prepareAsciidocSource', Sync) {
-    group = 'documentation'
-    description = 'Stages AsciiDoc source under build/ and overlays generated samples.'
-    dependsOn(tasks.named('generateSamples'))
-    from('src/docs/asciidoc') {
-        exclude 'samples/**'
-    }
-    from(tasks.named('generateSamples')) {
-        into 'samples'
-    }
-    into(stagedAsciidocSourceDir)
-}
-
-tasks.register('prepareAsciidocAssets', Sync) {
-    group = 'documentation'
-    description = 'Stages generated documentation assets under build/ for AsciiDoctor.'
-    dependsOn(rootProject.tasks.named('aggregateJavadoc'))
-    from(rootProject.tasks.named('aggregateJavadoc')) {
-        into 'api'
-    }
-    into(stagedAsciidocAssetsDir)
-}
-
 asciidoc {
     publications {
         main {
@@ -72,6 +46,20 @@ asciidoc {
                 sources {
                     include 'index.adoc', 'changes.adoc'
                 }
+                externalSource {
+                    builtBy 'generateSamples'
+                    from tasks.named('generateSamples').map { it.outputs.files }
+                    into 'samples'
+                }
+                externalSource {
+                    builtBy rootProject.tasks.named('aggregateJavadoc')
+                    from rootProject.tasks.named('aggregateJavadoc').map { it.outputs.files }
+                    into 'api'
+                }
+                resources {
+                    include 'images/**', 'api/**'
+                }
+                missingIncludesAreFatal()
             }
             output 'asciidoctorj', 'html'
         }
