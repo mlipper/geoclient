@@ -33,8 +33,6 @@ jobs:
           docker build --platform linux/amd64 -f ./ci/Dockerfile \
             --target docs-dist \
             --output "type=local,dest=${RUNNER_TEMP}/site" .
-          [ -f "${RUNNER_TEMP}/site/index.html" ] || { echo "Missing index.html"; exit 1; }
-          [ -f "${RUNNER_TEMP}/site/api/index.html" ] || { echo "Missing api/index.html"; exit 1; }
           echo "SITE_DIR=${RUNNER_TEMP}/site" >> "${GITHUB_ENV}"
 
       - name: Upload Pages artifact

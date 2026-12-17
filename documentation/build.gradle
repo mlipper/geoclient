@@ -99,6 +99,30 @@ asciidoc {
     }
 }
 
+def siteDir = layout.buildDirectory.dir('site')
+
+tasks.register('site', Sync) {
+    group = 'documentation'
+    description = 'Assembles the documentation site (user guide and aggregate Javadoc) in build/site.'
+    from(tasks.named('asciidoctorHtml'))
+    into(siteDir)
+    finalizedBy('verifySite')
+}
+
+tasks.register('verifySite') {
+    group = 'verification'
+    description = 'Verifies the documentation site in build/site contains the expected pages.'
+    def expectedFiles = ['index.html', 'changes.html', 'api/index.html', 'images/function-api.png']
+    inputs.dir(siteDir).withPropertyName('siteDir').withPathSensitivity(PathSensitivity.RELATIVE)
+    doLast {
+        def dir = siteDir.get().asFile
+        def missing = expectedFiles.findAll { !new File(dir, it).isFile() }
+        if (!missing.isEmpty()) {
+            throw new GradleException("Documentation site ${dir} is missing: ${missing.join(', ')}")
+        }
+    }
+}
+
 tasks.register('showBootJarFile') {
     Directory projectDirectory = layout.projectDirectory
     doLast {

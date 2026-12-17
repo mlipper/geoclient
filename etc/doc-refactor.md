@@ -1,4 +1,4 @@
-TODO item 8 asks for one thing: produce the GitHub Pages site (user guide plus aggregate Javadoc) from a single place using the new 5.x "model5" Asciidoctor plugin, instead of spreading the logic across the root build, `buildSrc` and the `documentation` project. Aggregate Javadoc will come from the `io.freefair.aggregate-javadoc` plugin rather than custom code. Nothing has been changed or run yet; below is what I found and how I'd approach it.
+TODO item 8 asks for one thing: produce the GitHub Pages site (user guide plus aggregate Javadoc) from a single place using the new 5.x "model5" Asciidoctor plugin, instead of spreading the logic across the root build, `buildSrc` and the `documentation` project. Aggregate Javadoc will come from the `io.freefair.aggregate-javadoc` plugin rather than custom code. The plan has been implemented on the `adoc` branch; see "Implementation notes" at the end for where the result differs from the original sketch.
 
 Sources used: the [Asciidoctor 5.x model docs](https://docs.asciidoctor.org/gradle-plugin/latest/model5/introduction/), the [upgrade guide](https://docs.asciidoctor.org/gradle-plugin/latest/upgrading/) and the [FreeFair reference](https://docs.freefair.io/gradle-plugins/current/reference/).
 
@@ -58,9 +58,13 @@ asciidoc {
                     from tasks.named('generateSamples').map { it.outputs.files }
                     into 'samples'
                 }
-                resources {                            // replaces prepareAsciidocAssets
-                    from('src/docs/asciidoc/images') { into 'images' }
-                    from(tasks.named('javadoc')) { into 'api' }
+                externalSource {                       // replaces prepareAsciidocAssets
+                    builtBy 'javadoc'
+                    from tasks.named('javadoc').map { it.outputs.files }
+                    into 'api'
+                }
+                resources {                            // patterns relative to the source dir
+                    include 'images/**', 'api/**'
                 }
                 docInfo { docInfoDir = 'src/docs/asciidoc' }
                 attributes {
@@ -77,7 +81,7 @@ asciidoc {
 ```
 
 Things to verify during the migration (each of these differs from the first draft of this document):
-- **Resource paths.** The images live in `src/docs/asciidoc/images`, not in `documentation/images`, and the old build copied them with `from(sourceDir)`. There is no `js/` directory in the source tree, so the old `'js/**'` include is probably dead; drop it unless something is found that needs it. The docs don't say what a relative path in `resources { from ... }` is resolved against, so use explicit paths as above and confirm the images land in the output.
+- **Resource paths.** The images live in `src/docs/asciidoc/images`, not in `documentation/images`. There is no `js/` directory in the source tree, so the old `'js/**'` include was dead and has been dropped. Contrary to the plugin docs' `from 'images'` example, `resources { }` is a `PatternFilterable`: it only selects which files from the source directory (including external sources, which are copied into it) are copied to the output. Aggregate Javadoc is therefore an `externalSource` into `api`, selected by `include 'api/**'`.
 - **Docinfo (low priority).** `docinfo.html` contains only CSS (a font family and the `.geo`, `.support` and `.client` classes), so losing it affects appearance, not content. The `docInfo` block in the sketch may or may not replace the old `docinfo: 'shared'` attribute; the docs don't say. Try it, and if the styles aren't applied, either keep the `docinfo` attribute or drop the file, since look and feel isn't a goal. Check whether any `.adoc` file uses those role names, since an unstyled role is harmless but an unresolved reference is not.
 - **Base directory and includes.** The old build calls `baseDirFollowsSourceDir()`. The upgrade guide only says `baseDirFollowSourceFiles` no longer exists; it does not say what the new default is. Confirm that includes in `parts/` and `legacy/` still resolve. Also note that when a publication has external sources, 5.x converts from an intermediate working directory that the sources are copied into, so confirm that the `include::samples/...` paths in [endpoints.adoc](../documentation/src/docs/asciidoc/parts/endpoints.adoc) still resolve.
 - **Attributes.** The plugin sets these defaults: `gradle-project-name`, `gradle-project-group`, `gradle-project-version`, `gradle-projectdir`, `gradle-rootdir`, `includedir` and `gradle-relative-srcdir` (which now means "path from the document back to the source directory"). The existing custom attributes `gradle-docs` and `gradle-test-logging` in [attributes.adoc](../documentation/src/docs/asciidoc/attributes.adoc) do not collide with these, so renaming them is optional. Unlike the classic plugin, 5.x does not set `revnumber` from the project version; add it in the `attributes` block if the docs use it.
@@ -142,5 +146,29 @@ You also need to decide whether CI should generate samples or whether they shoul
 3. Rework sample generation (idea 5). Check that the same set of sample files is generated.
 4. Add the site and verification tasks and update CI (idea 6). Then delete the obsolete `buildSrc` classes and update the documentation notes in `copilot-instructions.md`.
 
-## Open decision
-- Should samples be generated in CI or committed to the repository?
+## Implementation notes
+
+Done in this order on the `adoc` branch, one commit per step. At every step the generated site had the same 302 files, the same headings and the same text as the baseline (only a timestamp differs), and the build reported no errors or warnings.
+
+1. **Plugin and publication.** Catalog moved to 5.2.0 and `org.asciidoctor.jvm`. The publication task is `asciidoctorHtml` (aggregate: `asciidoctorAll`), with output in `build/docs/asciidoc/html`. The unused `asciidoctor-jvm-*` catalog libraries were removed.
+2. **Sources, resources, attributes, docinfo.** As in the sketch above, except for the `resources` change described under "Things to verify". The `docInfo { docInfoDir }` block works together with the existing `docinfo: 'shared'` attribute; both are needed for `docinfo.html` to be applied. Output from a re-run was found to keep stale files from an earlier configuration, so compare against a clean build.
+3. **Aggregate Javadoc.**
+   - `io.freefair.aggregate-javadoc` 9.8.3 is applied to `documentation`, with `javadoc project(...)` for the eight Java modules.
+   - Options moved to the new `geoclient.javadoc-conventions` plugin (applied by `geoclient.java-conventions` and `documentation`). Per-project Javadoc keeps `use = true` in `geoclient.java-conventions`; setting it for the aggregate would add about 225 `class-use` pages that the old output did not have.
+   - Compile-only annotations needed by JUnit types in `geoclient-test` (`apiguardian-api`) are added to `javadocClasspath`, not `javadoc`; the `javadoc` configuration only accepts project dependencies. Without it, Javadoc printed 17 `unknown enum constant` warnings.
+   - `geoclientbuild.apiserver` applied the `java` plugin through `geoclientbuild.base`, which made the FreeFair plugin warn that it should not be used on a Java project. `BaseGeoclientPlugin` now applies `base`; nothing in `documentation` needs `java` or `geoclient.library-conventions` any more.
+   - `docsPrereqs`, `AggregateJavadocPlugin`, `AggregateJavadocExtension` and the root `ext`/`aggregateJavadocOptions` blocks are gone.
+4. **Sample generation.**
+   - `ApiServerService` (a shared build service) starts the server when `generateSamples` first needs it and stops it when the build ends. Readiness is "the `version` endpoint answers 200" (up to 120 seconds) instead of a fixed 12 second sleep. It refuses to start if something already answers on that port, because otherwise a stale server would satisfy the readiness check.
+   - `GenerateSamples` now declares the boot jar as an input, and is **not** cacheable, because nothing reliably identifies the Geosupport data it was generated against. Up-to-date checks still skip it when nothing changed, so the server isn't started on an unchanged build.
+   - Because the jar comes from a configuration, `generateSamples` and `startServer` depend on that configuration explicitly instead of on `:geoclient-service:dockerJar` (the task itself stays for CI). `generateSamples` also `mustRunAfter` `javadoc`, to keep the server from starting while the CPU is busy.
+   - `startServer`/`stopServer` remain for manual use. Running them together in one invocation fails (`stopServer` is not ordered after `startServer`); this was already the case before the change.
+   - `SyncGeneratedSource`, `syncSamples` and the related extension properties were removed.
+5. **Site and CI.**
+   - `:documentation:site` is a `Sync` of the `asciidoctorHtml` output into `build/site`, and is finalized by `verifySite`, which fails if `index.html`, `changes.html`, `api/index.html` or `images/function-api.png` is missing. `verifySite` is deliberately not attached to `check`: `./gradlew build` in CI would then start the API server and build the whole site as part of the main build stage.
+   - `ci/Dockerfile` runs `gradle :documentation:site` and exports `build/site`; the duplicate `index.html` checks were removed from `docs.yml`. The Docker build itself has not been run.
+
+## Still open
+- Whether samples should be generated in CI or committed to the repository (unchanged).
+- The Docker documentation stage and the GitHub workflow have not been exercised.
+- Configuration cache is now used for the documentation tasks; the older `notCompatibleWithConfigurationCache` workaround was removed together with the classic task configuration.
