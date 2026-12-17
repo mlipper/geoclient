@@ -1,9 +1,10 @@
 import java.net.URI
 
 plugins {
-	alias(libs.plugins.asciidoctor)
-	//alias(libs.plugins.asciidoctorPdf)
-    id 'geoclient.library-conventions'
+    id 'base'
+    alias(libs.plugins.asciidoctor)
+    alias(libs.plugins.freefairAggregateJavadoc)
+    id 'geoclient.javadoc-conventions'
     id 'geoclientbuild.apiserver'
     id 'geoclientbuild.documentation'
 }
@@ -16,6 +17,18 @@ configurations {
 
 dependencies {
     apiServerClasspath(project(path: ':geoclient-service', configuration: 'apiServer'))
+
+    // Projects whose sources are included in the aggregate Javadoc
+    javadoc project(':geoclient-cli')
+    javadoc project(':geoclient-core')
+    javadoc project(':geoclient-jni')
+    javadoc project(':geoclient-parser')
+    javadoc project(':geoclient-search')
+    javadoc project(':geoclient-service')
+    javadoc project(':geoclient-test')
+    javadoc project(':geoclient-xml')
+    // Compile-time-only annotations referenced by JUnit types used in geoclient-test
+    javadocClasspath libs.apiguardian.api
 }
 
 samples {
@@ -36,6 +49,8 @@ apiserver {
 
 tasks.named('startServer') {
     dependsOn(':geoclient-service:dockerJar')
+    // Avoid starting the server while the CPU is busy generating Javadoc
+    mustRunAfter('javadoc')
 }
 
 asciidoc {
@@ -52,8 +67,8 @@ asciidoc {
                     into 'samples'
                 }
                 externalSource {
-                    builtBy rootProject.tasks.named('aggregateJavadoc')
-                    from rootProject.tasks.named('aggregateJavadoc').map { it.outputs.files }
+                    builtBy 'javadoc'
+                    from tasks.named('javadoc').map { it.outputs.files }
                     into 'api'
                 }
                 resources {

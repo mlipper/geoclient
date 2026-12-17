@@ -26,7 +26,7 @@ public class BaseGeoclientPlugin implements Plugin<Project> {
     @Override
     public void apply(Project project) {
         // Apply the base plugin configuration
-        project.getPlugins().apply("java");
+        project.getPlugins().apply("base");
 
         // Log the application of the base plugin
         logger.debug("BaseGeoclientPlugin applied to project: {}", project.getName());
