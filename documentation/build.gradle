@@ -37,6 +37,7 @@ def bootJarFile = layout.file(provider {
 
 // Configure the ApiServerPlugin which is applied by the DocumentationPlugin
 apiserver {
+    arguments = ['--spring.profiles.active=docsamples']
     baseUri = new URI('http://localhost:9090/geoclient/v2')
     serverJar.set(bootJarFile)
     sleepSecondsAfterStart = 12
@@ -53,6 +54,14 @@ tasks.named('generateSamples') {
     dependsOn configurations.apiServerClasspath
     // Avoid starting the server while the CPU is busy generating Javadoc
     mustRunAfter('javadoc')
+}
+
+// refreshSamples writes into src/docs/asciidoc/samples, which is part of the
+// asciidoctor source directory. Order it first when both tasks are requested.
+tasks.configureEach { task ->
+    if (task.name == 'asciidoctorHtml') {
+        task.mustRunAfter('refreshSamples')
+    }
 }
 
 asciidoc {

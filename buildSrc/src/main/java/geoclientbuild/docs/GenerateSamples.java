@@ -62,6 +62,13 @@ import tools.jackson.databind.json.JsonMapper;
  * on the Geosupport data) are not tracked, so a previous result is reused from
  * the build cache until the requests or the service jar change. Use the
  * <code>--refresh</code> option to generate new samples regardless.
+ * <p>
+ * Geosupport is only needed when samples are actually generated, i.e. when an
+ * input changed, no up-to-date or cached result is available, or
+ * <code>--refresh</code> was specified. A run with <code>--refresh</code> is
+ * never stored in the build cache.
+ *
+ * @see DocumentationPlugin
  */
 @CacheableTask
 abstract public class GenerateSamples extends DefaultTask {

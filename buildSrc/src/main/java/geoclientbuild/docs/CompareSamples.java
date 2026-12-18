@@ -28,16 +28,30 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.gradle.api.DefaultTask;
-import org.gradle.api.GradleException;
 import org.gradle.api.file.DirectoryProperty;
+import org.gradle.api.file.RegularFileProperty;
 import org.gradle.api.tasks.InputDirectory;
+import org.gradle.api.tasks.Optional;
+import org.gradle.api.tasks.OutputFile;
 import org.gradle.api.tasks.PathSensitive;
 import org.gradle.api.tasks.PathSensitivity;
 import org.gradle.api.tasks.TaskAction;
 
 /**
- * Fails if the structure of newly generated samples differs from the samples
- * committed to the repository. Values are ignored; see {@link SampleStructure}.
+ * Logs a prominent warning if the structure of newly generated samples differs
+ * from the samples committed to the repository. Differences are not errors, so
+ * the build does not fail. Values are ignored; see {@link SampleStructure}.
+ * <p>
+ * The following are reported: committed samples which are no longer generated,
+ * generated samples which are not committed, and fields which are missing from
+ * or new in the generated version of a committed sample. The committed samples
+ * are never modified; use the <code>refreshSamples</code> task for that.
+ * <p>
+ * The generated samples are the output of the <code>generateSamples</code> task,
+ * so Geosupport is only needed when that task actually has to generate them. This
+ * task has no up-to-date check so the warning is repeated on every run.
+ *
+ * @see DocumentationPlugin
  */
 abstract public class CompareSamples extends DefaultTask {
 
@@ -50,6 +64,19 @@ abstract public class CompareSamples extends DefaultTask {
     @InputDirectory
     @PathSensitive(PathSensitivity.RELATIVE)
     abstract public DirectoryProperty getActual();
+
+    /**
+     * If set, the differences are written to this file, which is created empty if
+     * there are none. Lets CI report differences outside of the build log.
+     */
+    @Optional
+    @OutputFile
+    abstract public RegularFileProperty getReportFile();
+
+    public CompareSamples() {
+        // Differences are only warned about, so the task must run every time to repeat the warning.
+        getOutputs().upToDateWhen(task -> false);
+    }
 
     @TaskAction
     public void compare() {
@@ -74,10 +101,27 @@ abstract public class CompareSamples extends DefaultTask {
                 }
             }
         }
+        writeReport(problems);
         if (!problems.isEmpty()) {
-            throw new GradleException(
-                "The committed samples in " + expectedDir + " are out of date. Run the refreshSamples task and commit "
-                        + "the result.\n" + problems.stream().map(p -> "  " + p).collect(Collectors.joining("\n")));
+            String banner = "*".repeat(78);
+            getLogger().warn(
+                "\n{}\n*** WARNING: the committed samples in {} are out of date.\n"
+                        + "*** Run the refreshSamples task, review the changes and commit the result.\n{}\n{}\n",
+                banner, expectedDir, problems.stream().map(p -> "  " + p).collect(Collectors.joining("\n")), banner);
+        }
+    }
+
+    private void writeReport(List<String> problems) {
+        if (!getReportFile().isPresent()) {
+            return;
+        }
+        Path report = getReportFile().get().getAsFile().toPath();
+        try {
+            Files.createDirectories(report.getParent());
+            Files.write(report, problems, StandardCharsets.UTF_8);
+        }
+        catch (IOException e) {
+            throw new UncheckedIOException(e);
         }
     }
 

@@ -35,6 +35,9 @@ Geoclient is a Java/JNI wrapper around the NYC Department of City Planning's **G
 
 # Regenerate the committed sample responses (requires Geosupport)
 ./gradlew :documentation:refreshSamples
+
+# Same, but force new samples even if generateSamples is up to date or cached
+./gradlew :documentation:generateSamples --refresh :documentation:refreshSamples
 ```
 
 The `check` task runs both `test` and `integrationTest`. Use `test` alone when Geosupport is not available.
@@ -106,7 +109,8 @@ Convention plugins are applied by name, not by class:
 The `documentation` project owns the whole site and does not apply the Java conventions:
 - `org.asciidoctor.jvm` (5.x model) converts `src/docs/asciidoc` using the `asciidoc { publications { main { ... } } }` DSL. Generated samples and aggregate Javadoc are external sources; images and `api/` are published through `resources` patterns (relative to the source directory).
 - `io.freefair.aggregate-javadoc` provides the `javadoc` task. Modules whose Javadoc is included are listed as `javadoc project(...)` dependencies.
-- Sample API responses are committed in `documentation/src/docs/asciidoc/samples`, so the site builds without Geosupport. Only the structure and field names matter, not values. After changing a response, run `./gradlew :documentation:refreshSamples` (needs Geosupport), review the diff and commit. `:documentation:verifySamples` fails if the structure of newly generated samples differs from the committed ones. `generateSamples` (buildSrc `geoclientbuild.documentation`) calls the running service and is cacheable; use `--refresh` to force a new run. `ApiServerService` is a shared build service that starts the service on first use and stops it when the build ends; `startServer`/`stopServer` remain for manual use.
+- Sample API responses are committed in `documentation/src/docs/asciidoc/samples`, so the site builds without Geosupport. Only the structure and field names matter, not values. After changing a response, run `./gradlew :documentation:refreshSamples` (needs Geosupport), review the diff and commit. `:documentation:verifySamples` logs a prominent warning (it does not fail the build) if the structure of newly generated samples differs from the committed ones. It also writes the differences to `documentation/build/reports/samples/verifySamples.txt` (empty if none); `ci/Dockerfile` copies it to `/app/ci/samples-warnings.txt` and a step in `_ci-reusable.yml` turns it into a workflow warning annotation and step summary. `generateSamples` (buildSrc `geoclientbuild.documentation`) calls the running service, writes to `build/generated/samples` and is cacheable; `refreshSamples` only copies that output into the committed directory and does not itself force regeneration, so use `generateSamples --refresh` (an option of `generateSamples`, placed before `refreshSamples`) to force a new run. `:documentation:site` never generates samples; it uses the committed ones, so `refreshSamples` is ordered before `asciidoctorHtml` only when both are requested. `ApiServerService` is a shared build service that starts the service on first use and stops it when the build ends; `startServer`/`stopServer` remain for manual use.
+- **Undecided:** how `generateSamples`, `refreshSamples` and `--refresh` relate is still an open design question. Forcing new samples currently requires naming both tasks (`generateSamples --refresh :documentation:refreshSamples`), which is confusing. Options considered: make `refreshSamples` always force regeneration, or give `refreshSamples` its own `--refresh` option that forwards to `generateSamples`. `generateSamples` must stay cacheable. Do not change this behaviour without confirming with the maintainer.
 - `:documentation:site` assembles `build/site` and is finalized by `verifySite`, which fails if expected pages are missing. CI (`ci/Dockerfile`, `.github/workflows/docs.yml`) only runs this task.
 
 ### Spring Boot version
@@ -134,6 +138,7 @@ The repo ships a `.devcontainer/devcontainer.json` targeting **linux/amd64** onl
 6. Verify that the gov.nyc.doitt.gis.geoclient.api.Response class is not used directly or via reflection and can be safely removed if it is no longer needed.
 7. Remove methods for getting subproject versions from the gov.nyc.doitt.gis.geoclient.api.version.Version class since the subprojects are no longer tracked individually.
 8. Documentation build and publishing.
+9. Update `documentation/src/docs/asciidoc/parts/development.adoc` with a section explaining the behavior and usage of the `documentation` project's Gradle tasks (e.g., `site`, `generateSamples`, `refreshSamples`, `verifySamples`, `--refresh`, and when Geosupport is required).
 
 I would like to upgrade the documentation subproject to use the newer 5.2 asciidoctor gradle plugin suite. In doing so, I'd like to refactor how this project produces documentation in general.
 

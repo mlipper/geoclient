@@ -38,13 +38,15 @@ ENV GS_LIBRARY_PATH="${GEOSUPPORT_BASEDIR}/current/lib"
 ENV GS_INCLUDE_PATH="${GEOSUPPORT_BASEDIR}/current/include"
 
 ### Build, test and coverage
-# verifySamples fails the build if the committed documentation samples no longer match the
-# structure of the service's responses. It starts the service, so it needs Geosupport.
+# verifySamples logs a warning (it does not fail the build) if the committed documentation samples
+# no longer match the structure of the service's responses. It starts the service, so it needs Geosupport.
 FROM base AS builder
 
 RUN set -ex \
   && gradle clean build testCodeCoverageReport integrationTestCodeCoverageReport :documentation:verifySamples --continue \
   && mkdir -p ./dist/ci/test-results ./dist/ci/coverage \
+  # Differences found by verifySamples are reported by the CI workflow; the file is empty if there are none.
+  && cp -v ./documentation/build/reports/samples/verifySamples.txt ./dist/ci/samples-warnings.txt \
   && [ -f "${JARFILE}" ] || exit 1 \
   && cp -v "${JARFILE}" /app/dist/geoclient.jar \
   # JUnit XML is copied directly from each module's build/test-results tree with
@@ -56,7 +58,7 @@ RUN set -ex \
 
 ### Documentation (user guide + aggregate Javadoc); build with: --target docs-dist
 # The user guide is built from the sample responses committed to the repository. verifySamples
-# regenerates them by starting the service (which requires Geosupport) and fails if their
+# regenerates them by starting the service (which requires Geosupport) and logs a warning if their
 # structure differs from the committed samples. The site task assembles build/site and
 # verifies that the expected pages exist.
 FROM base AS docs

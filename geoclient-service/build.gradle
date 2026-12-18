@@ -69,13 +69,23 @@ tasks.named('bootJar') {
     with(project.jarLicenseFilesSpec)
 }
 
-def jarArchiveFileProvider = tasks.named('bootJar') { it.archiveFile }
+def jarArchiveFileProvider = tasks.named('bootJar').flatMap { it.archiveFile }
 
-tasks.register('dockerJar', Copy) {
+// Declares only the single copied file as output (not all of build/libs, as a
+// Copy task would) so that it does not overlap with other jar outputs such as
+// the '-plain' jar consumed by the aggregate Javadoc.
+def dockerJarFile = layout.buildDirectory.file('libs/geoclient.jar')
+
+tasks.register('dockerJar') {
     dependsOn tasks.named('bootJar')
-    from jarArchiveFileProvider
-    into layout.buildDirectory.dir('libs')
-    rename { 'geoclient.jar' }
+    inputs.file(jarArchiveFileProvider)
+    outputs.file(dockerJarFile)
+    doLast {
+        java.nio.file.Files.copy(
+            jarArchiveFileProvider.get().asFile.toPath(),
+            dockerJarFile.get().asFile.toPath(),
+            java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+    }
 }
 
 tasks.named('build') {

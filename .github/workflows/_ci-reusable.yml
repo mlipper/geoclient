@@ -50,6 +50,26 @@ jobs:
 
           echo "OUTDIR=${outdir}" >> "${GITHUB_ENV}"
 
+      # verifySamples only warns (it does not fail the build) when the committed documentation
+      # samples differ from the service's responses; make that visible on the run and the PR.
+      - name: Report documentation sample differences
+        run: |
+          set -euo pipefail
+          report="${OUTDIR}/ci/samples-warnings.txt"
+          if [ -s "${report}" ]; then
+            {
+              echo "### Documentation samples are out of date"
+              echo
+              echo "Run \`./gradlew :documentation:refreshSamples\`, review the changes and commit the result."
+              echo
+              echo '```'
+              cat "${report}"
+              echo '```'
+            } >> "${GITHUB_STEP_SUMMARY}"
+            message="Run ./gradlew :documentation:refreshSamples and commit the result.%0A$(sed ':a;N;$!ba;s/\n/%0A/g' "${report}")"
+            echo "::warning title=Documentation samples are out of date::${message}"
+          fi
+
       - name: Verify unit JUnit XML artifacts
         run: |
           set -euo pipefail
