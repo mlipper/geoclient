@@ -139,6 +139,7 @@ The repo ships a `.devcontainer/devcontainer.json` targeting **linux/amd64** onl
 7. Remove methods for getting subproject versions from the gov.nyc.doitt.gis.geoclient.api.version.Version class since the subprojects are no longer tracked individually.
 8. Documentation build and publishing.
 9. Update `documentation/src/docs/asciidoc/parts/development.adoc` with a section explaining the behavior and usage of the `documentation` project's Gradle tasks (e.g., `site`, `generateSamples`, `refreshSamples`, `verifySamples`, `--refresh`, and when Geosupport is required).
+10. ~~Resolve the IDE "cycles were detected in the build path" warnings.~~ Done: `geoclient-xml` no longer depends on `testFixtures(project(':geoclient-core'))`; the test that parses the real `geoclient.xml` moved to core as `GeoclientXmlFileTest` (core has a test-only `jackson-dataformat-xml` dependency for its strict `XmlMapper`). After an IDE classpath refresh, confirm the warnings are gone and remove this item.
 
 I would like to upgrade the documentation subproject to use the newer 5.2 asciidoctor gradle plugin suite. In doing so, I'd like to refactor how this project produces documentation in general.
 

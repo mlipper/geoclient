@@ -9,6 +9,4 @@ dependencies {
     implementation(libs.jackson.dataformat.xml)
     implementation(libs.spring.boot.starter.jackson)
     implementation(libs.spring.boot.starter.logging)
-    // Needed to put the geoclient.xml file on the classpath for testing
-    testImplementation(testFixtures(project(':geoclient-core')))
 }

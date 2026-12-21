@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package gov.nyc.doitt.gis.geoclient.config.jackson;
+package gov.nyc.doitt.gis.geoclient.config;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -26,10 +26,25 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import gov.nyc.doitt.gis.geoclient.config.jackson.ConfigurationXml;
+import gov.nyc.doitt.gis.geoclient.config.jackson.FieldXml;
+import gov.nyc.doitt.gis.geoclient.config.jackson.FilterXml;
+import gov.nyc.doitt.gis.geoclient.config.jackson.FiltersXml;
+import gov.nyc.doitt.gis.geoclient.config.jackson.FunctionXml;
+import gov.nyc.doitt.gis.geoclient.config.jackson.FunctionsXml;
+import gov.nyc.doitt.gis.geoclient.config.jackson.GeoclientXml;
+import gov.nyc.doitt.gis.geoclient.config.jackson.OutputFiltersXml;
+import gov.nyc.doitt.gis.geoclient.config.jackson.RequiredArgumentXml;
+import gov.nyc.doitt.gis.geoclient.config.jackson.WorkAreaXml;
+import gov.nyc.doitt.gis.geoclient.config.jackson.WorkAreasXml;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.dataformat.xml.XmlMapper;
 
-public class GeoclientXmlReaderTest {
+/**
+ * Verifies that this module's {@code geoclient.xml} parses strictly (unknown
+ * properties fail) into the {@code geoclient-xml} model.
+ */
+public class GeoclientXmlFileTest {
 
     private static GeoclientXml geoclient;
 
@@ -39,7 +54,7 @@ public class GeoclientXmlReaderTest {
         builder.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, true);
         XmlMapper mapper = builder.build();
 
-        InputStream inputStream = GeoclientXmlReaderTest.class.getClassLoader().getResourceAsStream("geoclient.xml");
+        InputStream inputStream = GeoclientXmlFileTest.class.getClassLoader().getResourceAsStream("geoclient.xml");
         assertNotNull(inputStream, "geoclient.xml not found in classpath");
 
         geoclient = mapper.readValue(inputStream, GeoclientXml.class);
