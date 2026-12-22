@@ -89,7 +89,7 @@ jobs:
           ls -la "${GITHUB_WORKSPACE}/ci-test-results"
 
       - name: Publish unit test results in GitHub checks
-        if: always()
+        if: ${{ !cancelled() && env.OUTDIR != '' }}
         uses: EnricoMi/publish-unit-test-result-action@2ceeed2b8f26e15b06c3846719f75354febd9e7b # v2
         with:
           files: |
@@ -124,7 +124,7 @@ jobs:
           continue-on-error: false
 
       - name: Upload unit JUnit XML artifacts
-        if: always() && inputs.publish_artifacts
+        if: ${{ !cancelled() && env.OUTDIR != '' && inputs.publish_artifacts }}
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: junit-xml-unit
@@ -133,7 +133,7 @@ jobs:
           retention-days: 14
 
       - name: Upload unit coverage artifacts
-        if: always() && inputs.publish_artifacts && env.UNIT_COVERAGE_DIR != ''
+        if: ${{ !cancelled() && env.OUTDIR != '' && inputs.publish_artifacts && env.UNIT_COVERAGE_DIR != '' }}
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: jacoco-xml-unit
@@ -154,7 +154,7 @@ jobs:
           find "${junitRoot}" -type f -path '*/integrationTest/TEST-*.xml' | awk 'NR<=20 { print }'
 
       - name: Publish integration test results in GitHub checks
-        if: always() && inputs.run_integration
+        if: ${{ !cancelled() && env.OUTDIR != '' && inputs.run_integration }}
         uses: EnricoMi/publish-unit-test-result-action@2ceeed2b8f26e15b06c3846719f75354febd9e7b # v2
         with:
           files: |
@@ -201,7 +201,7 @@ jobs:
           retention-days: 14
 
       - name: Upload integration JUnit XML artifacts
-        if: always() && inputs.publish_artifacts && inputs.run_integration
+        if: ${{ !cancelled() && env.OUTDIR != '' && inputs.publish_artifacts && inputs.run_integration }}
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: junit-xml-integration
@@ -210,7 +210,7 @@ jobs:
           retention-days: 14
 
       - name: Upload integration coverage artifacts
-        if: always() && inputs.publish_artifacts && inputs.run_integration
+        if: ${{ !cancelled() && env.OUTDIR != '' && inputs.publish_artifacts && inputs.run_integration }}
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: jacoco-xml-integration

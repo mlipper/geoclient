@@ -44,6 +44,8 @@ jobs:
   deploy:
     name: Deploy to GitHub Pages
     needs: build
+    # Only main publishes the site; other branches just verify that it builds.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       pages: write
