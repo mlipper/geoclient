@@ -1,0 +1,258 @@
+[[release-2-0-4]]
+=== 2.0.4
+
+==== Potential Breaking Changes
+
+* Project `geoclient-service`
+  ** Java 21 is now required to build and run the service. The Docker images and DevContainer use a Java 21 JDK/JRE.
+  ** XML responses: the children of the `<recordTypes>` element in `<fileInfo>` elements are now named `<recordType>` instead of `<string>`.
+  ** XML responses: the `<geosupportResponse>` elements in `search` responses no longer have the `class="tree-map"` attribute.
+  ** JSON responses to the `search` endpoint no longer include the `parseTree` and `policy` properties when their value is `null`.
+
+==== New Features
+
+* Project `geoclient-service`
+  ** XML responses: `<fileInfo>` elements now include a `<formattedDate>` child element, matching the JSON responses.
+  ** The `address` endpoint has added an alias for the `instructionalRegion` field and now returns `policePatrolBorough`, the name used in Appendix 13 of the Geosupport User Programming Guide. The `instructionalRegion` field is still returned but may be removed in a future release.
+* Project `geoclient-search`
+  ** New module containing the framework-neutral single-field search logic that was previously part of `geoclient-service`. This allows search to be used from applications that do not depend on Spring.
+* Project `geoclient-xml`
+  ** New module for reading the `geoclient.xml` Geosupport function and field definitions using Jackson.
+* Project `geoclient-cli`
+  ** The command-line tool's jar is now executable with `java -jar`.
+
+==== Bug Fixes
+
+* Project `geoclient-service`
+  ** Requests without a file extension (e.g., `/address`) no longer always return JSON. The `format` request parameter is honored; a file extension (e.g., `/address.xml`) still takes precedence over it.
+  ** Error responses now respect the content type (JSON or XML) requested by the client.
+
+==== Dependency and Platform Upgrades
+
+* Spring Boot 3.5.0 -> 4.1.2 (Spring Framework 7).
+* Jackson 3 replaces Jackson 2 for JSON handling.
+* XStream has been removed and replaced by `jackson-dataformat-xml`.
+* Gradle upgraded to 9.9.4.
+
+==== Documentation
+
+* The user guide and aggregate Javadoc are now built by the `documentation` project and published to GitHub Pages with a GitHub Actions workflow.
+* Improved documentation for street code endpoints and Geosupport return codes.
+* New known-issues section describing logging behavior.
+* Javadoc added for public and protected classes and methods in most modules.
+* The Docker examples now specify `--platform linux/amd64`.
+* The OpenAPI definition was updated to match the current API.
+
+==== Service API Changes in Detail
+
+The following examples show the response changes between 2.0.3 and 2.0.4. Snippets are abbreviated; `...` marks omitted content.
+
+NOTE: Clients should be written to tolerate _additive_ changes, such as new JSON properties or XML elements. New fields can appear in any release, including patch releases, and are not considered breaking changes. Clients that fail on unknown fields (for example, strict XML or JSON binding, or validation against an exact copy of the OpenAPI schema) should be configured to ignore them. Removed or renamed fields and changed value formats _are_ potentially breaking and are listed under "Potential Breaking Changes" above.
+
+===== `policePatrolBorough` added to address-based responses
+
+The `address`, `place` and `search` endpoints (for results containing an address-level Geosupport response) return the new `policePatrolBorough` property. The existing `instructionalRegion` property is still returned but may be removed in a future release. Both properties have the same value.
+
+.2.0.3 JSON response from `/address`
+[source,json]
+----
+{
+  "address": {
+    ...
+    "instructionalRegion": "MN",
+    ...
+    "physicalId": "0181278",
+    "policePatrolBoroughCommand": "2",
+    ...
+  }
+}
+----
+
+.2.0.4 JSON response from `/address`
+[source,json]
+----
+{
+  "address": {
+    ...
+    "instructionalRegion": "MN",
+    ...
+    "physicalId": "0181278",
+    "policePatrolBorough": "MN",
+    "policePatrolBoroughCommand": "2",
+    ...
+  }
+}
+----
+
+.2.0.3 XML response from `/address`
+[source,xml]
+----
+<geosupportResponse>
+  <address>
+    ...
+    <instructionalRegion>MN</instructionalRegion>
+    ...
+    <physicalId>0181278</physicalId>
+    <policePatrolBoroughCommand>2</policePatrolBoroughCommand>
+    ...
+  </address>
+</geosupportResponse>
+----
+
+.2.0.4 XML response from `/address`
+[source,xml]
+----
+<geosupportResponse>
+  <address>
+    ...
+    <instructionalRegion>MN</instructionalRegion>
+    ...
+    <physicalId>0181278</physicalId>
+    <policePatrolBorough>MN</policePatrolBorough>
+    <policePatrolBoroughCommand>2</policePatrolBoroughCommand>
+    ...
+  </address>
+</geosupportResponse>
+----
+
+===== `<formattedDate>` added to XML `<fileInfo>` elements
+
+Geosupport file information in XML responses from the `version` endpoint now includes `<formattedDate>`. JSON responses already included `formattedDate` in 2.0.3 and are unchanged.
+
+.2.0.3 XML response from `/version`
+[source,xml]
+----
+<version>
+  ...
+  <geosupportVersion>
+    ...
+    <geoFileInfo>
+      <fileInfo>
+        <tag>GEO</tag>
+        <date>261026</date>
+        <release>2640</release>
+        <recordCount>00000001</recordCount>
+        <recordType>0000</recordType>
+      </fileInfo>
+      ...
+    </geoFileInfo>
+    ...
+  </geosupportVersion>
+</version>
+----
+
+.2.0.4 XML response from `/version`
+[source,xml]
+----
+<version>
+  ...
+  <geosupportVersion>
+    ...
+    <geoFileInfo>
+      <fileInfo>
+        <tag>GEO</tag>
+        <date>261026</date>
+        <release>2640</release>
+        <recordCount>00000001</recordCount>
+        <recordType>0000</recordType>
+        <formattedDate>2026-10-26</formattedDate>
+      </fileInfo>
+      ...
+    </geoFileInfo>
+    ...
+  </geosupportVersion>
+</version>
+----
+
+===== XML `<recordTypes>` children renamed
+
+In the XML `version` response, the children of the `<recordTypes>` element of `<thinFileInfo>` are named `<recordType>` instead of `<string>`.
+
+.2.0.3 XML response from `/version`
+[source,xml]
+----
+<thinFileInfo>
+  <tag>THIN</tag>
+  <date>260309</date>
+  <release>26A1</release>
+  <recordCount>00004288</recordCount>
+  <recordTypes>
+    <string>0000</string>
+    <string>0001</string>
+    <string>0002</string>
+  </recordTypes>
+</thinFileInfo>
+----
+
+.2.0.4 XML response from `/version`
+[source,xml]
+----
+<thinFileInfo>
+  <tag>THIN</tag>
+  <date>260309</date>
+  <release>26A1</release>
+  <recordCount>00004288</recordCount>
+  <recordTypes>
+    <recordType>0000</recordType>
+    <recordType>0001</recordType>
+    <recordType>0002</recordType>
+  </recordTypes>
+  <formattedDate>2026-03-09</formattedDate>
+</thinFileInfo>
+----
+
+===== `class` attribute removed from XML `search` responses
+
+.2.0.3 XML response from `/search`
+[source,xml]
+----
+<searchResponse id="...">
+  <status>OK</status>
+  <input>280 riverside drive manhattan</input>
+  <result level="0" status="EXACT_MATCH" request="address [houseNumber=280, street=riverside drive, borough=MANHATTAN, zip=null]">
+    <geosupportResponse class="tree-map">
+      ...
+----
+
+.2.0.4 XML response from `/search`
+[source,xml]
+----
+<searchResponse id="...">
+  <status>OK</status>
+  <input>280 riverside drive manhattan</input>
+  <result level="0" status="EXACT_MATCH" request="address [houseNumber=280, street=riverside drive, borough=MANHATTAN, zip=null]">
+    <geosupportResponse>
+      ...
+----
+
+===== `null` properties omitted from JSON `search` responses
+
+The `parseTree` property is `null` unless the `returnTokens` parameter is `true`. The `policy` property is `null` unless a search policy is in effect. In 2.0.4 `null` values are omitted instead of being returned.
+
+.2.0.3 JSON response from `/search`
+[source,json]
+----
+{
+  "id": "...",
+  "status": "OK",
+  "input": "280 riverside drive manhattan",
+  "results": [
+    ...
+  ],
+  "parseTree": null,
+  "policy": null
+}
+----
+
+.2.0.4 JSON response from `/search`
+[source,json]
+----
+{
+  "id": "...",
+  "status": "OK",
+  "input": "280 riverside drive manhattan",
+  "results": [
+    ...
+  ]
+}
+----

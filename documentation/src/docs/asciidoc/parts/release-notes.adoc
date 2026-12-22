@@ -1,19 +1,27 @@
 == Release Notes
 
-=== 2.0.1
+=== 2.0.4
 
-==== Potential Breaking Changes
+*Potential breaking changes*
 
-* Project `geoclient-service`
-  * The `addresspoint` endpoint now returns `latitude` and `longitude` as double precision JSON numbers instead of strings.
+* Java 21 is now required to build and run the service.
+* XML responses: `<recordTypes>` children are now named `<recordType>` instead of `<string>`.
+* XML responses: the `class="tree-map"` attribute is no longer present on `<geosupportResponse>` in `search` responses.
+* JSON responses: `null` `parseTree` and `policy` properties are omitted from `search` responses.
 
-==== New Features
+*New features*
 
-==== Bug Fixes
+* The `address` endpoint now returns `policePatrolBorough`. The `instructionalRegion` field is still returned but may be removed in a future release.
+* XML responses: `<fileInfo>` elements now include `<formattedDate>`.
+* New `geoclient-search` and `geoclient-xml` modules; the `geoclient-cli` jar is executable with `java -jar`.
 
-* Project `geoclient-service`
-  * For the `addresspoint` endpoint (Geosupport function `AP`), return `latitude` and `longitude` as double precision JSON numbers instead of strings to be consistent with other endpoints.
+*Bug fixes*
 
-==== Documentation
+* Requests without a file extension honor the `format` parameter instead of always returning JSON.
+* Error responses respect the requested content type (JSON or XML).
 
-* New documentation site:
+*Upgrades*
+
+* Spring Boot 4.1.2, Jackson 3, Gradle 9.9.4. XStream was replaced by `jackson-dataformat-xml`.
+
+See the <<release-2-0-4,2.0.4 release details>> for details and before-and-after response examples.
