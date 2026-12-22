@@ -21,3 +21,22 @@ application {
     //applicationDefaultJvmArgs = ['-Xcheck:jni']
     mainClass = 'gov.nyc.doitt.gis.geoclient.cli.GeosupportClient'
 }
+
+// Self-contained jar so that 'java -jar build/libs/geoclient-cli-<version>.jar'
+// works. Includes the geoclient-jni jar's bundled native library.
+tasks.named('jar', Jar) {
+    def runtimeClasspath = configurations.runtimeClasspath
+    inputs.files(runtimeClasspath)
+    manifest {
+        attributes(
+            'Main-Class': application.mainClass,
+            // Some dependencies (e.g., log4j-api) are multi-release jars
+            'Multi-Release': 'true')
+    }
+    from({ runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) } }) {
+        exclude 'module-info.class', 'META-INF/versions/*/module-info.class'
+        exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA', 'META-INF/*.EC'
+        exclude 'META-INF/MANIFEST.MF', 'META-INF/INDEX.LIST'
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
