@@ -1,6 +1,7 @@
 plugins {
     id 'java'
     id 'project-report'
+    id 'geoclient.javadoc-conventions'
     id 'geoclient.verification-conventions'
     id 'geoclient.jar-conventions'
 }
@@ -21,16 +22,10 @@ tasks.withType(JavaCompile) {
 javadoc {
     description = 'Generates project-level javadoc for use in -javadoc jar'
 
-    options.addStringOption('Xdoclint:none', '-quiet')
-    options.author = true
-    options.encoding = 'UTF-8'
-    //options.header = project.name
-    options.memberLevel = JavadocMemberLevel.PROTECTED
-    options.noTimestamp = true
     options.use = true
-    options.addStringOption(javadocStringOptPosition, javadocStringOptContent)
+
     // Suppress warnings due to cross-module @see and @link references.
-    // Note that global "api" task does display all warnings.
+    // Note that the aggregate Javadoc task in the documentation project does display all warnings.
     logging.captureStandardError LogLevel.INFO
     logging.captureStandardOutput LogLevel.INFO  // suppress "## warnings" message
 }

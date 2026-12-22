@@ -42,6 +42,7 @@ public class ApiServerPlugin implements Plugin<Project> {
     public static final String DEFAULT_PROFILE = "docsamples";
     public static final Long DEFAULT_SLEEP_AFTER_START_SECONDS = 8L;
     public static final Long DEFAULT_SLEEP_AFTER_STOP_SECONDS = 4L;
+    public static final Long DEFAULT_STARTUP_TIMEOUT_SECONDS = 120L;
 
     public void apply(Project project) {
         // Apply base plugin
@@ -49,6 +50,8 @@ public class ApiServerPlugin implements Plugin<Project> {
 
         // Register the extension
         ApiServerExtension extension = registerExtension(project);
+
+        registerService(project, extension);
 
         // Register tasks
         project.getTasks().register(StartServer.TASK_NAME, StartServer.class, task -> {
@@ -77,6 +80,22 @@ public class ApiServerPlugin implements Plugin<Project> {
         });
     }
 
+    private void registerService(Project project, ApiServerExtension extension) {
+        Provider<ApiServerService> service = project.getGradle().getSharedServices().registerIfAbsent(
+            ApiServerService.SERVICE_NAME, ApiServerService.class, spec -> {
+                ApiServerService.Params params = spec.getParameters();
+                params.getServerJar().set(extension.getServerJar());
+                params.getBaseUri().set(extension.getBaseUri());
+                params.getArguments().set(extension.getBaseUri().map(
+                    uri -> new ArgumentsBuilder.BootArgumentsBuilder().host(uri.getHost()).port(
+                        uri.getPort()).contextPath(uri.getPath()).profile(DEFAULT_PROFILE).build()));
+                params.getEnvironment().set(extension.getEnvironment());
+                params.getJavaCommand().set(extension.getJavaCommand());
+                params.getStartupTimeoutSeconds().set(extension.getStartupTimeoutSeconds());
+            });
+        extension.getService().set(service);
+    }
+
     private ApiServerExtension registerExtension(Project project) {
         ApiServerExtension extension = project.getExtensions().create(ApiServerPlugin.APISERVER_EXTENSION_NAME,
             ApiServerExtension.class);
@@ -93,6 +112,7 @@ public class ApiServerPlugin implements Plugin<Project> {
         // Configure process environment
         extension.getSleepSecondsAfterStart().convention(DEFAULT_SLEEP_AFTER_START_SECONDS);
         extension.getSleepSecondsAfterStop().convention(DEFAULT_SLEEP_AFTER_STOP_SECONDS);
+        extension.getStartupTimeoutSeconds().convention(DEFAULT_STARTUP_TIMEOUT_SECONDS);
         extension.getEnvironment().convention(System.getenv());
         extension.getArguments().convention(java.util.Collections.emptyList());
         extension.getJavaCommand().convention(DEFAULT_JAVA_COMMAND);

@@ -1,9 +1,10 @@
 import java.net.URI
 
 plugins {
-	alias(libs.plugins.asciidoctor)
-	//alias(libs.plugins.asciidoctorPdf)
-    id 'geoclient.library-conventions'
+    id 'base'
+    alias(libs.plugins.asciidoctor)
+    alias(libs.plugins.freefairAggregateJavadoc)
+    id 'geoclient.javadoc-conventions'
     id 'geoclientbuild.apiserver'
     id 'geoclientbuild.documentation'
 }
@@ -16,13 +17,19 @@ configurations {
 
 dependencies {
     apiServerClasspath(project(path: ':geoclient-service', configuration: 'apiServer'))
-}
 
-samples {
-    syncSamples = false
+    // Projects whose sources are included in the aggregate Javadoc
+    javadoc project(':geoclient-cli')
+    javadoc project(':geoclient-core')
+    javadoc project(':geoclient-jni')
+    javadoc project(':geoclient-parser')
+    javadoc project(':geoclient-search')
+    javadoc project(':geoclient-service')
+    javadoc project(':geoclient-test')
+    javadoc project(':geoclient-xml')
+    // Compile-time-only annotations referenced by JUnit types used in geoclient-test
+    javadocClasspath libs.apiguardian.api
 }
-
-defaultTasks = ['clean', 'asciidoctor']
 
 def bootJarFile = layout.file(provider {
     project.configurations.apiServerClasspath.singleFile
@@ -30,106 +37,94 @@ def bootJarFile = layout.file(provider {
 
 // Configure the ApiServerPlugin which is applied by the DocumentationPlugin
 apiserver {
+    arguments = ['--spring.profiles.active=docsamples']
     baseUri = new URI('http://localhost:9090/geoclient/v2')
     serverJar.set(bootJarFile)
     sleepSecondsAfterStart = 12
     sleepSecondsAfterStop = 2
 }
 
+// The boot jar is resolved from a configuration which is not tracked as a
+// task dependency of the tasks that use it.
 tasks.named('startServer') {
-    dependsOn(':geoclient-service:dockerJar')
+    dependsOn configurations.apiServerClasspath
 }
 
-def stagedAsciidocSourceDir = layout.buildDirectory.dir('generated/docs/asciidoc-src')
-def stagedAsciidocAssetsDir = layout.buildDirectory.dir('generated/docs/asciidoc-assets')
-
-tasks.register('prepareAsciidocSource', Sync) {
-    group = 'documentation'
-    description = 'Stages AsciiDoc source under build/ and overlays generated samples.'
-    dependsOn(tasks.named('generateSamples'))
-    from('src/docs/asciidoc') {
-        exclude 'samples/**'
-    }
-    from(tasks.named('generateSamples')) {
-        into 'samples'
-    }
-    into(stagedAsciidocSourceDir)
+tasks.named('generateSamples') {
+    dependsOn configurations.apiServerClasspath
+    // Avoid starting the server while the CPU is busy generating Javadoc
+    mustRunAfter('javadoc')
 }
 
-tasks.register('prepareAsciidocAssets', Sync) {
-    group = 'documentation'
-    description = 'Stages generated documentation assets under build/ for AsciiDoctor.'
-    dependsOn(rootProject.tasks.named('aggregateJavadoc'))
-    from(rootProject.tasks.named('aggregateJavadoc')) {
-        into 'api'
+// refreshSamples writes into src/docs/asciidoc/samples, which is part of the
+// asciidoctor source directory. Order it first when both tasks are requested.
+tasks.configureEach { task ->
+    if (task.name == 'asciidoctorHtml') {
+        task.mustRunAfter('refreshSamples')
     }
-    into(stagedAsciidocAssetsDir)
 }
 
-asciidoctor {
-
-    dependsOn(tasks.named('build'))
-    dependsOn(rootProject.tasks.named('docsPrereqs'))
-    dependsOn(tasks.named('prepareAsciidocSource'))
-    dependsOn(tasks.named('prepareAsciidocAssets'))
-
-    baseDirFollowsSourceDir()
-
-    sourceDir stagedAsciidocSourceDir.get().asFile
-
-    sources {
-        include 'index.adoc'
-        include 'changes.adoc'
-    }
-
-    resources {
-        from(sourceDir) {
-            include 'images/**', 'js/**'
+asciidoc {
+    publications {
+        main {
+            sourceSet {
+                sourceDir = 'src/docs/asciidoc'
+                sources {
+                    include 'index.adoc', 'changes.adoc'
+                }
+                externalSource {
+                    builtBy 'javadoc'
+                    from tasks.named('javadoc').map { it.outputs.files }
+                    into 'api'
+                }
+                resources {
+                    include 'images/**', 'api/**'
+                }
+                attributes {
+                    addAll docinfo: 'shared',
+                           idprefix: '',
+                           idseparator: '-',
+                           imagesdir: './images',
+                           sectanchors: true,
+                           sectlinks: true,
+                           sectnums: '',
+                           toc: 'left',
+                           toclevels: 2,
+                           'source-highlighter': 'rouge',
+                           'rouge-style': 'monokai'
+                }
+                docInfo {
+                    docInfoDir = 'src/docs/asciidoc'
+                }
+                missingIncludesAreFatal()
+            }
+            output 'asciidoctorj', 'html'
         }
-        from(stagedAsciidocAssetsDir)
     }
-
-    attributes docinfo: 'shared',
-               idprefix: '',
-               idseparator: '-',
-               imagesdir: './images',
-               sectanchors: true,
-               sectlinks: true,
-               sectnums: '',
-               toc: 'left',
-               toclevels: 2,
-               'docinfo1': '',
-               'source-highlighter': 'rouge',
-               'rouge-style': 'monokai'
-
-    // Temporary workaround for https://github.com/asciidoctor/asciidoctor-gradle-plugin/issues/599
-    inputs.dir(sourceDir).withPropertyName("sourceDir").withPathSensitivity(PathSensitivity.RELATIVE)
-
-    jvm {
-        // To avoid warning, see https://github.com/asciidoctor/asciidoctor-gradle-plugin/issues/597
-        jvmArgs(
-            "--add-opens", "java.base/sun.nio.ch=ALL-UNNAMED",
-            "--add-opens", "java.base/java.io=ALL-UNNAMED"
-        )
-    }
-
-    notCompatibleWithConfigurationCache("https://github.com/asciidoctor/asciidoctor-gradle-plugin/issues/564")
 }
 
-tasks.register('verifyAsciidoctorApiOutput') {
+def siteDir = layout.buildDirectory.dir('site')
+
+tasks.register('site', Sync) {
+    group = 'documentation'
+    description = 'Assembles the documentation site (user guide and aggregate Javadoc) in build/site.'
+    from(tasks.named('asciidoctorHtml'))
+    into(siteDir)
+    finalizedBy('verifySite')
+}
+
+tasks.register('verifySite') {
     group = 'verification'
-    description = 'Verifies Asciidoctor output contains aggregate API docs at api/index.html.'
-
+    description = 'Verifies the documentation site in build/site contains the expected pages.'
+    def expectedFiles = ['index.html', 'changes.html', 'api/index.html', 'images/function-api.png']
+    inputs.dir(siteDir).withPropertyName('siteDir').withPathSensitivity(PathSensitivity.RELATIVE)
     doLast {
-        File apiIndex = layout.buildDirectory.file('docs/asciidoc/api/index.html').get().asFile
-        if (!apiIndex.exists()) {
-            throw new GradleException("Missing expected API docs output: ${apiIndex}. Ensure aggregateJavadoc produces output and is wired into asciidoctor resources.")
+        def dir = siteDir.get().asFile
+        def missing = expectedFiles.findAll { !new File(dir, it).isFile() }
+        if (!missing.isEmpty()) {
+            throw new GradleException("Documentation site ${dir} is missing: ${missing.join(', ')}")
         }
     }
-}
-
-tasks.named('asciidoctor') {
-    finalizedBy(tasks.named('verifyAsciidoctorApiOutput'))
 }
 
 tasks.register('showBootJarFile') {

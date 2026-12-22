@@ -1,0 +1,224 @@
+// tag::user_guide[]
+{
+  "geoclientJniVersion" : "2.0.4",
+  "geoclientVersion" : "2.0.4",
+  "geoclientParserVersion" : "2.0.4",
+  "geoclientServiceVersion" : "2.0.4",
+  "geosupportVersion" : {
+    "dsNames" : [ "edequiv", "GRID1", "GRID2", "GRID3", "PAD", "san", "snd", "STRETCH", "thined", "GRID1R", "AUXSEG", "TPAD", "apequiv", "AP", "UPAD", "STAT", "STT1", "STT1A", "STT2", "STT3", "STT3S", "STTAP", "STTBL", "STTBN", "STTD", "snequiv" ],
+    "geoFileInfo" : [ {
+      "tag" : "GEO",
+      "date" : "261026",
+      "release" : "2640",
+      "recordCount" : "00000001",
+      "recordType" : "0000",
+      "formattedDate" : "2026-10-26"
+    }, {
+      "tag" : "EDEQ",
+      "date" : "200221",
+      "release" : "20A",
+      "recordCount" : "00000001",
+      "recordType" : "0000",
+      "formattedDate" : "2020-02-21"
+    }, {
+      "tag" : "GRD1",
+      "date" : "261026",
+      "release" : "26D",
+      "recordCount" : "00235860",
+      "recordType" : "0000",
+      "formattedDate" : "2026-10-26"
+    }, {
+      "tag" : "GRD2",
+      "date" : "261026",
+      "release" : "26D",
+      "recordCount" : "00079443",
+      "recordType" : "0000",
+      "formattedDate" : "2026-10-26"
+    }, {
+      "tag" : "GRD3",
+      "date" : "261026",
+      "release" : "26D",
+      "recordCount" : "00246047",
+      "recordType" : "0000",
+      "formattedDate" : "2026-10-26"
+    }, {
+      "tag" : "PAD",
+      "date" : "261023",
+      "release" : "26D",
+      "recordCount" : "01293205",
+      "recordType" : "0000",
+      "formattedDate" : "2026-10-23"
+    }, {
+      "tag" : "SAN",
+      "date" : "261021",
+      "release" : "26D",
+      "recordCount" : "00000750",
+      "recordType" : "0000",
+      "formattedDate" : "2026-10-21"
+    }, {
+      "tag" : "SND",
+      "date" : "261021",
+      "release" : "26D",
+      "recordCount" : "00122757",
+      "recordType" : "0000",
+      "formattedDate" : "2026-10-21"
+    }, {
+      "tag" : "STCH",
+      "date" : "261027",
+      "release" : "26D",
+      "recordCount" : "00030410",
+      "recordType" : "0000",
+      "formattedDate" : "2026-10-27"
+    } ],
+    "thinFileInfo" : {
+      "tag" : "THIN",
+      "date" : "260309",
+      "release" : "26A1",
+      "recordCount" : "00004288",
+      "recordTypes" : [ "0000", "0001", "0002" ],
+      "fillerFields" : null,
+      "formattedDate" : "2026-03-09"
+    },
+    "apFileInfo" : {
+      "tag" : "AP",
+      "date" : "261016",
+      "release" : "26D",
+      "recordCount" : "00969478",
+      "recordType" : "0000",
+      "formattedDate" : "2026-10-16"
+    },
+    "apequivFileInfo" : {
+      "tag" : "APEQ",
+      "date" : "260414",
+      "release" : "26B",
+      "recordCount" : "00000001",
+      "recordType" : "0000",
+      "formattedDate" : "2026-04-14"
+    },
+    "auxsegFileInfo" : {
+      "tag" : "SAUX",
+      "date" : "261026",
+      "release" : "26D",
+      "recordCount" : "00041508",
+      "recordType" : "0000",
+      "formattedDate" : "2026-10-26"
+    },
+    "grid1RFileInfo" : {
+      "tag" : "GR1R",
+      "date" : "261026",
+      "release" : "26D",
+      "recordCount" : "00235861",
+      "recordType" : "0000",
+      "formattedDate" : "2026-10-26"
+    },
+    "sneqFileInfo" : {
+      "tag" : "SNEQ",
+      "date" : "250417",
+      "release" : "25B",
+      "recordCount" : "00000023",
+      "recordType" : "0000",
+      "formattedDate" : "2025-04-17"
+    },
+    "stat1AFileInfo" : {
+      "tag" : "A***",
+      "date" : "******",
+      "release" : "****",
+      "recordCount" : "********",
+      "recordType" : "STT1",
+      "formattedDate" : "******"
+    },
+    "stat1FileInfo" : {
+      "tag" : "****",
+      "date" : "******",
+      "release" : "****",
+      "recordCount" : "********",
+      "recordType" : "STT1",
+      "formattedDate" : "******"
+    },
+    "stat2FileInfo" : {
+      "tag" : "****",
+      "date" : "******",
+      "release" : "****",
+      "recordCount" : "********",
+      "recordType" : "STT2",
+      "formattedDate" : "******"
+    },
+    "stat3FileInfo" : {
+      "tag" : "****",
+      "date" : "******",
+      "release" : "****",
+      "recordCount" : "********",
+      "recordType" : "STT3",
+      "formattedDate" : "******"
+    },
+    "stat3SFileInfo" : {
+      "tag" : "S***",
+      "date" : "******",
+      "release" : "****",
+      "recordCount" : "********",
+      "recordType" : "STT3",
+      "formattedDate" : "******"
+    },
+    "statAPFileInfo" : {
+      "tag" : "P***",
+      "date" : "******",
+      "release" : "****",
+      "recordCount" : "********",
+      "recordType" : "STTA",
+      "formattedDate" : "******"
+    },
+    "statBLFileInfo" : {
+      "tag" : "L***",
+      "date" : "******",
+      "release" : "****",
+      "recordCount" : "********",
+      "recordType" : "STTB",
+      "formattedDate" : "******"
+    },
+    "statBNFileInfo" : {
+      "tag" : "N***",
+      "date" : "******",
+      "release" : "****",
+      "recordCount" : "********",
+      "recordType" : "STTB",
+      "formattedDate" : "******"
+    },
+    "statDFileInfo" : {
+      "tag" : "****",
+      "date" : "******",
+      "release" : "****",
+      "recordCount" : "********",
+      "recordType" : "STTD",
+      "formattedDate" : "******"
+    },
+    "statFileInfo" : {
+      "tag" : "****",
+      "date" : "******",
+      "release" : "****",
+      "recordCount" : "********",
+      "recordType" : "STAT",
+      "formattedDate" : "******"
+    },
+    "tpadFileInfo" : {
+      "tag" : "TPAD",
+      "date" : "261028",
+      "release" : "26C",
+      "recordCount" : "00000000",
+      "recordType" : "0000",
+      "formattedDate" : "2026-10-28"
+    },
+    "upadFileInfo" : {
+      "tag" : "UPAD",
+      "date" : "261023",
+      "release" : "26D",
+      "recordCount" : "00000001",
+      "recordType" : "0000",
+      "formattedDate" : "2026-10-23"
+    },
+    "geofilesDirectory" : "/opt/geosupport/current/fls/",
+    "release" : "26D",
+    "version" : "26.4"
+  },
+  "accessMethod" : "Local/JNI"
+}
+// end::user_guide[]
