@@ -70,7 +70,7 @@ asciidoc {
             sourceSet {
                 sourceDir = 'src/docs/asciidoc'
                 sources {
-                    include 'index.adoc', 'changes.adoc'
+                    include 'index.adoc'
                 }
                 externalSource {
                     builtBy 'javadoc'
@@ -116,7 +116,7 @@ tasks.register('site', Sync) {
 tasks.register('verifySite') {
     group = 'verification'
     description = 'Verifies the documentation site in build/site contains the expected pages.'
-    def expectedFiles = ['index.html', 'changes.html', 'api/index.html', 'images/function-api.png']
+    def expectedFiles = ['index.html', 'api/index.html', 'images/function-api.png']
     inputs.dir(siteDir).withPropertyName('siteDir').withPathSensitivity(PathSensitivity.RELATIVE)
     doLast {
         def dir = siteDir.get().asFile

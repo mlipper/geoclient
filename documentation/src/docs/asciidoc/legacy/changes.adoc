@@ -2,11 +2,11 @@
 = Geoclient Changes
 :last-update-label!:
 
-include::attributes.adoc[]
+//include::attributes.adoc[]
 
 Geoclient is software which provides developer-friendly API's for geocoding New York City location information by proxying requests to Geosupport which is the City's official geocoder of record.
 
-include::parts/changes.adoc[]
+//include::parts/changes.adoc[]
 
 == Contact Us
 

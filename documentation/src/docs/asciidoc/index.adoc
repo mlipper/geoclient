@@ -22,8 +22,6 @@ include::parts/javadoc.adoc[]
 
 include::parts/public-endpoint.adoc[]
 
-//include::parts/changes.adoc[]
-
 == Contact Us
 
 On {geoclient-issues}[GitHub] with questions, comments, feature requests, bug reports, threats, etc.
